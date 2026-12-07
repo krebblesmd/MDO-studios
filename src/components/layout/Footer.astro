@@ -1,0 +1,13 @@
+---
+import { profile } from '../../content/profile';
+---
+
+<footer>
+	<span class="display">© MMXXVI &nbsp;MDO Studios</span>
+	<span class="label">{profile.city}</span>
+</footer>
+
+<style>
+	footer { display: flex; justify-content: space-between; align-items: baseline; padding: 2rem var(--gutter) 2.5rem; border-top: 1px solid var(--hair); }
+	.display { font-style: italic; font-size: 1rem; color: var(--mute); }
+</style>

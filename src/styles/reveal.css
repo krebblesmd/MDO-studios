@@ -2,7 +2,7 @@
 .rv.on { opacity: 1; }
 .rv-card {
 	position: absolute; top: 0; left: 0; width: 280px;
-	font: 10px/1.4 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase;
+	font: 500 10px/1.5 var(--font-ui, system-ui), sans-serif; letter-spacing: .12em; text-transform: uppercase;
 	color: var(--rv-ink, #111); background: var(--rv-bg, #f6f3ec);
 	padding: 6px; border: 1px solid var(--rv-line, #111);
 }

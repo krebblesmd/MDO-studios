@@ -31,4 +31,6 @@ Add a dependency only when it clearly earns its place; ask before adding UI or m
 
 ## Workflow
 - Small commits at each approved checkpoint (conventional messages), push to `main`.
+- Tag each milestone `vX.Y-name` and push tags, so Minh can find past versions on GitHub (Tags page).
+- Old explorations stay viewable at `/concepts`.
 - Commands: `npm run dev`, `npm run build`, `npm run preview`.

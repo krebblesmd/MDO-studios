@@ -1,24 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const concepts = [
-	{ href: '/concepts/d', name: 'D — Night Collage (new)', note: 'Dark dusk · Jaspreet-style text on the left · architectural photo-collage on the right' },
-	{ href: '/concepts/a', name: 'A — The Index', note: 'Light paper · professional first · editorial serif, numbered list, hover reveal' },
-	{ href: '/concepts/b', name: 'B — Night Notebook', note: 'Dark night · balanced · paper card, typewriter notes, business vs. art' },
-	{ href: '/concepts/c', name: 'C — The Research Board', note: 'Light paper · balanced · pinned fragments linked by red/blue lines' },
-];
+import Nav from '../components/layout/Nav.astro';
+import Footer from '../components/layout/Footer.astro';
+import Hero from '../components/sections/Hero.astro';
+import Section from '../components/sections/Section.astro';
+import WorkList from '../components/sections/WorkList.astro';
+import TypeSwitcher from '../components/ui/TypeSwitcher.astro';
+import { profile } from '../content/profile';
 ---
 
-<BaseLayout title="Minh Do — homepage concepts">
-	<!-- Temporary chooser while we pick a hero direction. -->
-	<main class="min-h-screen max-w-2xl mx-auto px-6 py-20 font-mono text-sm">
-		<h1 class="text-xl mb-8">Homepage concepts — pick one to refine</h1>
-		<ul class="space-y-6">
-			{concepts.map((c) => (
-				<li>
-					<a class="underline underline-offset-4 text-base" href={c.href}>{c.name}</a>
-					<p class="opacity-60 mt-1">{c.note}</p>
-				</li>
-			))}
-		</ul>
+<BaseLayout bodyClass="site">
+	<canvas class="stars" aria-hidden="true"></canvas>
+	<Nav />
+
+	<main>
+		<Hero />
+
+		<Section id="about" number="01" label="About" title="A student of <em>business</em>, and of images.">
+			<!-- Draft from résumé facts — Minh will direct this section. -->
+			<p>
+				I study Management Information Systems at the McCombs School of Business at UT Austin.
+				I've founded two ventures, research equities with two student investment groups, and consult
+				with Alpha Consulting Group.
+			</p>
+			<p class="todo label">[Section content to be directed]</p>
+		</Section>
+
+		<Section id="work" number="02" label="Work" title="Selected <em>works</em>">
+			<WorkList />
+		</Section>
+
+		<Section id="contact" number="03" label="Contact" title="Say <em>hello</em>.">
+			<ul class="contact">
+				<li><span class="label">Email</span><a class="display" href={`mailto:${profile.email}`}>{profile.email}</a></li>
+				<li><span class="label">LinkedIn</span><a class="display" href={profile.linkedin}>in/minhdo29</a></li>
+				<li><span class="label">Résumé</span><a class="display" href="#">Download PDF <span aria-hidden="true">↗</span></a></li>
+			</ul>
+		</Section>
 	</main>
+
+	<Footer />
+	<TypeSwitcher />
 </BaseLayout>
+
+<script>
+	import { starfield } from '../scripts/sky';
+	starfield(document.querySelector<HTMLCanvasElement>('.stars')!);
+</script>
+
+<style>
+	.stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+	.todo { margin-top: 2rem; }
+	p + p { margin-top: 1.2rem; }
+	.contact { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hair); }
+	.contact li { display: grid; grid-template-columns: 8rem 1fr; align-items: baseline; padding: 1.2rem 0; border-bottom: 1px solid var(--hair); }
+	.contact a { font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-style: italic; }
+</style>

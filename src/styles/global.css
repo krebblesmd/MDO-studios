@@ -1,1 +1,41 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bodoni-moda/opsz.css";
+@import "@fontsource-variable/bodoni-moda/opsz-italic.css";
+@import "@fontsource-variable/cormorant-garamond/wght.css";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+@import "@fontsource/italiana/400.css";
+@import "@fontsource-variable/inter/wght.css";
+
+/* ---- Tokens (draft — finalised in the design-system step) ---- */
+:root {
+	--font-display: 'Bodoni Moda Variable', 'Didot', Georgia, serif;
+	--font-ui: 'Inter Variable', system-ui, sans-serif;
+
+	--night: #0a0e1a;
+	--ivory: #eee7d9;
+	--mute: #9d978c;
+	--hair: rgb(238 231 217 / .16);
+	--champagne: #d6c19c;
+
+	--gutter: clamp(1.25rem, 4vw, 3.5rem);
+
+	--rv-bg: var(--ivory); --rv-ink: var(--night); --rv-line: var(--ivory);
+}
+/* Font trials (temporary switcher) */
+:root[data-type='cormorant'] { --font-display: 'Cormorant Garamond Variable', Garamond, serif; }
+:root[data-type='italiana'] { --font-display: 'Italiana', 'Didot', serif; }
+
+body.site {
+	color: var(--ivory);
+	background: linear-gradient(180deg, #080b15 0%, #141c33 34%, #3a3448 58%, #6e4c45 76%, #1c1517 92%, #0d0b0c 100%) fixed;
+	font-family: var(--font-ui);
+	font-size: 15px;
+	-webkit-font-smoothing: antialiased;
+}
+.site a { color: inherit; text-decoration: none; transition: color .25s, opacity .25s; }
+.site a:hover, .site a:focus-visible { color: var(--champagne); }
+.site :focus-visible { outline: 1px solid var(--champagne); outline-offset: 4px; }
+
+/* small tracked label used across sections */
+.label { font: 500 11px/1 var(--font-ui); letter-spacing: .22em; text-transform: uppercase; color: var(--mute); }
+.display { font-family: var(--font-display); font-weight: 400; }

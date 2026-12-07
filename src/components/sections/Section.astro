@@ -1,0 +1,26 @@
+---
+// Editorial section: numbered label + display title on the left (sticky on desktop),
+// content on the right. Mirrors the calm two-column rhythm of jaspreetsingh.xyz.
+interface Props { id: string; number: string; label: string; title: string; }
+const { id, number, label, title } = Astro.props;
+---
+
+<section id={id} class="section">
+	<header>
+		<p class="label">{number} — {label}</p>
+		<h2 class="display" set:html={title} />
+	</header>
+	<div class="body"><slot /></div>
+</section>
+
+<style>
+	.section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(2rem, 6vw, 6rem); padding: clamp(5rem, 12vh, 9rem) var(--gutter); border-top: 1px solid var(--hair); }
+	header { position: sticky; top: 3rem; align-self: start; }
+	h2 { font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 1; margin-top: 1.4rem; }
+	h2 :global(em) { color: var(--champagne); }
+	.body { font-size: 1.02rem; line-height: 1.75; color: color-mix(in srgb, var(--ivory) 86%, transparent); }
+	@media (max-width: 860px) {
+		.section { grid-template-columns: 1fr; }
+		header { position: static; }
+	}
+</style>

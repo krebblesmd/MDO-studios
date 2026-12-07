@@ -1,0 +1,31 @@
+---
+const links = [
+	{ href: '#about', label: 'About' },
+	{ href: '#work', label: 'Work' },
+	{ href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="nav">
+	<nav aria-label="Main">
+		{links.map((l) => <a href={l.href}>{l.label}</a>)}
+	</nav>
+	<div class="right">
+		<a href="#" class="resume">Résumé <span aria-hidden="true">↗</span></a>
+		<span class="sep" aria-hidden="true"></span>
+		<span class="studio display">MDO Studios</span>
+	</div>
+</header>
+
+<style>
+	.nav { position: absolute; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 2.2rem var(--gutter); }
+	nav, .right { display: flex; align-items: center; gap: 2.4rem; }
+	a { font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+	.sep { width: 1px; height: 14px; background: var(--hair); margin-inline: -.9rem; }
+	.studio { font-size: 1.05rem; font-style: italic; color: var(--mute); }
+	@media (max-width: 700px) {
+		.nav { padding: 1.4rem var(--gutter); }
+		nav { gap: 1.2rem; }
+		.sep, .studio { display: none; }
+	}
+</style>
