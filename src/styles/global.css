@@ -1,14 +1,13 @@
 @import "tailwindcss";
 @import "@fontsource-variable/bodoni-moda/opsz.css";
 @import "@fontsource-variable/bodoni-moda/opsz-italic.css";
-@import "@fontsource-variable/cormorant-garamond/wght.css";
-@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 @import "@fontsource/italiana/400.css";
 @import "@fontsource-variable/inter/wght.css";
 
 /* ---- Tokens (draft — finalised in the design-system step) ---- */
 :root {
-	--font-display: 'Bodoni Moda Variable', 'Didot', Georgia, serif;
+	--font-display: 'Italiana', 'Didot', serif;
+	--font-accent: 'Bodoni Moda Variable', 'Didot', Georgia, serif; /* italics */
 	--font-ui: 'Inter Variable', system-ui, sans-serif;
 
 	--night: #0a0e1a;
@@ -21,9 +20,6 @@
 
 	--rv-bg: var(--ivory); --rv-ink: var(--night); --rv-line: var(--ivory);
 }
-/* Font trials (temporary switcher) */
-:root[data-type='cormorant'] { --font-display: 'Cormorant Garamond Variable', Garamond, serif; }
-:root[data-type='italiana'] { --font-display: 'Italiana', 'Didot', serif; }
 
 body.site {
 	color: var(--ivory);
@@ -39,3 +35,4 @@ body.site {
 /* small tracked label used across sections */
 .label { font: 500 11px/1 var(--font-ui); letter-spacing: .22em; text-transform: uppercase; color: var(--mute); }
 .display { font-family: var(--font-display); font-weight: 400; }
+.accent { font-family: var(--font-accent); font-style: italic; font-weight: 400; }

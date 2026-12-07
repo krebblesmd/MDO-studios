@@ -5,7 +5,6 @@ import Footer from '../components/layout/Footer.astro';
 import Hero from '../components/sections/Hero.astro';
 import Section from '../components/sections/Section.astro';
 import WorkList from '../components/sections/WorkList.astro';
-import TypeSwitcher from '../components/ui/TypeSwitcher.astro';
 import { profile } from '../content/profile';
 ---
 
@@ -32,15 +31,14 @@ import { profile } from '../content/profile';
 
 		<Section id="contact" number="03" label="Contact" title="Say <em>hello</em>.">
 			<ul class="contact">
-				<li><span class="label">Email</span><a class="display" href={`mailto:${profile.email}`}>{profile.email}</a></li>
-				<li><span class="label">LinkedIn</span><a class="display" href={profile.linkedin}>in/minhdo29</a></li>
-				<li><span class="label">Résumé</span><a class="display" href="#">Download PDF <span aria-hidden="true">↗</span></a></li>
+				<li><span class="label">Email</span><a class="accent" href={`mailto:${profile.email}`}>{profile.email}</a></li>
+				<li><span class="label">LinkedIn</span><a class="accent" href={profile.linkedin}>in/minhdo29</a></li>
+				<li><span class="label">Résumé</span><a class="accent" href="#">Download PDF <span aria-hidden="true">↗</span></a></li>
 			</ul>
 		</Section>
 	</main>
 
 	<Footer />
-	<TypeSwitcher />
 </BaseLayout>
 
 <script>
@@ -54,5 +52,5 @@ import { profile } from '../content/profile';
 	p + p { margin-top: 1.2rem; }
 	.contact { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hair); }
 	.contact li { display: grid; grid-template-columns: 8rem 1fr; align-items: baseline; padding: 1.2rem 0; border-bottom: 1px solid var(--hair); }
-	.contact a { font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-style: italic; }
+	.contact a { font-size: clamp(1.3rem, 2.2vw, 1.9rem); }
 </style>

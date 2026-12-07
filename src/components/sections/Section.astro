@@ -17,7 +17,7 @@ const { id, number, label, title } = Astro.props;
 	.section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(2rem, 6vw, 6rem); padding: clamp(5rem, 12vh, 9rem) var(--gutter); border-top: 1px solid var(--hair); }
 	header { position: sticky; top: 3rem; align-self: start; }
 	h2 { font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 1; margin-top: 1.4rem; }
-	h2 :global(em) { color: var(--champagne); }
+	h2 :global(em) { color: var(--champagne); font-family: var(--font-accent); }
 	.body { font-size: 1.02rem; line-height: 1.75; color: color-mix(in srgb, var(--ivory) 86%, transparent); }
 	@media (max-width: 860px) {
 		.section { grid-template-columns: 1fr; }

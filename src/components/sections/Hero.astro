@@ -6,9 +6,9 @@ import { profile } from '../../content/profile';
 
 <section class="hero" id="top">
 	<div class="copy">
-		<p class="hello display">Hello, I'm</p>
+		<p class="hello accent">Hello, I'm</p>
 		<h1 class="display">Minh Do</h1>
-		<p class="tag display">Business student at UT Austin McCombs.<br />I build ventures, invest, and make images.</p>
+		<p class="tag accent">Business student at UT Austin McCombs.<br />I build ventures, invest, and make images.</p>
 		<p class="label meta">McCombs School of Business &nbsp;·&nbsp; Class of {profile.gradYear}</p>
 	</div>
 
@@ -34,15 +34,16 @@ import { profile } from '../../content/profile';
 
 <style>
 	.hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 2rem; padding: 8rem var(--gutter) 4rem; }
-	.hello { font-style: italic; font-size: clamp(1.4rem, 2vw, 1.9rem); }
-	h1 { font-size: clamp(4.6rem, 10.5vw, 10rem); line-height: .9; letter-spacing: -.02em; margin: .15em 0 .35em; }
-	.tag { font-size: clamp(1.15rem, 1.55vw, 1.45rem); line-height: 1.55; font-style: italic; max-width: 36ch; color: var(--ivory); }
+	.copy { align-self: start; padding-top: clamp(1rem, 9vh, 6rem); }
+	.hello { font-size: clamp(1.4rem, 2vw, 1.9rem); }
+	h1 { font-size: clamp(5rem, 11.5vw, 11rem); line-height: .88; letter-spacing: .005em; margin: .12em 0 .32em; -webkit-text-stroke: .014em currentColor; paint-order: stroke fill; text-shadow: 0 0 40px rgb(10 14 26 / .35); }
+	.tag { font-size: clamp(1.15rem, 1.55vw, 1.45rem); line-height: 1.55; max-width: 36ch; color: var(--ivory); }
 	.meta { margin-top: 2.4rem; }
 
 	.art { position: relative; width: 100%; aspect-ratio: 1 / .92; }
 	.l { position: absolute; transition: filter .4s; }
 	.l canvas { display: block; width: 100%; height: 100%; }
-	.frag span { position: absolute; left: 0; bottom: -1.5rem; font: italic 12px var(--font-display); color: var(--mute); opacity: 0; transition: opacity .3s; white-space: nowrap; }
+	.frag span { position: absolute; left: 0; bottom: -1.5rem; font: italic 12px var(--font-accent); color: var(--mute); opacity: 0; transition: opacity .3s; white-space: nowrap; }
 	.frag:hover { filter: contrast(1.1); }
 	.frag:hover span { opacity: 1; }
 
