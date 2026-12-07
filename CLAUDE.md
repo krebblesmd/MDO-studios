@@ -20,7 +20,30 @@ Add a dependency only when it clearly earns its place; ask before adding UI or m
 - Never invent accomplishments, roles, metrics or project details. Use `[TODO: …]` and ask.
 - Approved designs are frozen: don't restyle approved sections during unrelated work.
 - Design tokens live in `src/styles`; no hard-coded colors/fonts in components.
-- No palette, typography or layout decisions until Minh provides references.
+- Read `references/direction.md` before any design work: it is the full decision log.
+- Token-efficient: targeted edits, one build, one small screenshot per change, short replies.
+
+## Approved design (as of v0.5-italiana, Dec 2026) — preserve unless Minh says otherwise
+- **Vibe:** dark, calm, chic, "pretentious in a good way", lightly editorial. Simple like jaspreetsingh.xyz.
+- **Structure:** single page — Hero → 01 About → 02 Work → 03 Contact → footer. Sections use
+  `Section.astro`: sticky numbered label + display title left, content right.
+- **Hero:** text top-left ("Hello, I'm" / big "Minh Do" / two-line intro / small label);
+  right side = architectural photo-collage (B&W photo fragments, translucent pane, rust timber
+  slabs with stepped edges, perspective floor, sand moon + light beam), gentle mouse parallax.
+  Collage textures are placeholders → replace with Minh's own photos (B&W).
+- **Background:** night-to-dusk gradient with faint twinkling stars.
+- **Type:** Italiana = display (name, titles; thickened with a fine text-stroke on the name);
+  Bodoni Moda italic = italic accents (`.accent`); Inter = nav/labels (uppercase, wide tracking).
+- **Colour:** ivory text, muted grey, champagne accent, hairline dividers. No orange.
+- **Interaction:** work list hover = de-pixelating preview card with x/y readout (`reveal.ts`).
+- **Rejected:** crosshair lines, connector lines, light/paper base, monospace/typewriter text,
+  Instrument Serif, Cormorant.
+- **Facts:** only from Minh's résumé (`src/content/profile.ts`). Public contact = UT email,
+  LinkedIn, résumé PDF. Never the phone number.
+
+## Next up
+About / Work / Contact content (Minh will direct), real photos into the collage, résumé PDF,
+deploy to Vercel (free). Remaining About copy and section titles are drafts.
 - Ask about consequential creative decisions; handle routine technical ones.
 - Record design decisions in `references/direction.md`.
 
