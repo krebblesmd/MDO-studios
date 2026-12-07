@@ -2,8 +2,23 @@
 
 Record each design decision here: what was approved or rejected, and why.
 
-## References
-Drop screenshots into `inspiration/` and note below what you like about each.
+## References (received 2026-12-07)
+
+| Reference | What Minh likes | What we take from it |
+|---|---|---|
+| jaspreetsingh.xyz | Layout, peaceful, "student-like" vibe | Calm pacing; warm personal voice; sticky section title on the left with text scrolling on the right; numbered work list ("01.") |
+| juliecate.com | Chic, "pretentious in a good way" | Editorial whitespace; small serif type; museum-style `FIG. 1.1` captions with dates; asymmetric image placement; quiet index counter (01 / 09) |
+| bizar.ro | Hover details in the home section | On hover: pixel/mosaic image reveal, live x/y coordinate readouts, crosshair lines, tiny technical labels (title · client · year). Recreate lightly (CSS/canvas), not with heavy 3D |
+| inspiration/Home inspo 1.jpg | Art style; chic, artistic | Research-board collage: pinned fragments linked by thin red and blue lines with a legend; small annotations; page numbers |
+| inspiration/Home Inspo 2.jpg | Art style; chic, artistic | Cream paper; monospace "typewriter" notes; `WORK // ABOUT` nav; split panel (fixed card left, imagery right); B&W halftone with sudden bursts of bold color |
+
+## Common thread (draft, not yet approved)
+"An annotated archive": the site as Minh's studio notebook. Editorial calm, gallery-style
+captions, technical annotations, and hover moments that reveal detail.
+
+## Open decisions
+- Light (paper) vs dark (night) base
+- Balance between creative studio and professional profile
 
 ## Decisions
 _None yet._
