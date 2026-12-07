@@ -21,4 +21,7 @@ captions, technical annotations, and hover moments that reveal detail.
 - Balance between creative studio and professional profile
 
 ## Decisions
-_None yet._
+- 2026-12-07 — Hero exploration: try both light (paper) and dark (night) bases.
+- 2026-12-07 — Focus: explore "balanced" and "professional first" homepages.
+- 2026-12-07 — Public contact: UT email, LinkedIn, résumé PDF (phone removed). Never show phone.
+- Source of truth for facts: Minh's résumé (Dec 2026). Nothing beyond it without asking.

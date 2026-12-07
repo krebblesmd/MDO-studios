@@ -1,0 +1,117 @@
+---
+// CONCEPT A — "The Index" · light paper · professional first
+// Refs: Julie Cate (editorial serif, FIG. captions, whitespace) + bizar.ro hover detail.
+import '@fontsource/instrument-serif';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile, work, creative } from '../../content/profile';
+const rows = [...work, ...creative.slice(0, 1)];
+---
+
+<BaseLayout title="Concept A — The Index" bodyClass="ca">
+	<header class="top">
+		<a href="/" class="name">MINH DO</a>
+		<nav aria-label="Main">
+			<a href="#index">Work</a>, <a href="#index">Ventures</a>, <a href="#index"><em>Photography</em></a>, <a href="#contact">Contact</a>
+		</nav>
+	</header>
+
+	<main>
+		<section class="hero">
+			<h1>
+				Business student, founder <span class="amp">&amp;</span> analyst<em>—with a camera in the other hand.</em>
+			</h1>
+			<p class="meta">
+				{profile.degree}<br />{profile.school}<br />Class of {profile.gradYear}
+			</p>
+
+			<figure class="portrait">
+				<canvas width="360" height="460" data-paint="minh portrait" data-hues="30,10" data-mono aria-hidden="true"></canvas>
+				<figcaption><b>FIG. 1.1</b> Portrait of the author — <em>[your photo here]</em> ({profile.city})</figcaption>
+			</figure>
+		</section>
+
+		<section id="index" class="index" aria-label="Selected work">
+			<div class="index-head"><span>No.</span><span>Name</span><span>Role</span><span>Year</span></div>
+			<ol>
+				{rows.map((r, i) => (
+					<li data-reveal data-title={r.name} data-year={r.years} data-sub={r.note} data-hues={r.hues}>
+						<span class="no">{String(i + 1).padStart(2, '0')}</span>
+						<span class="nm">{r.name}</span>
+						<span class="rl">{r.role}</span>
+						<span class="yr">{r.years}</span>
+					</li>
+				))}
+			</ol>
+		</section>
+	</main>
+
+	<footer id="contact" class="foot">
+		<span>{profile.city} — <time data-clock>--:--</time> CT</span>
+		<span><a href={`mailto:${profile.email}`}>Email</a>, <a href={profile.linkedin}>LinkedIn</a>, <a href="#">Résumé</a></span>
+	</footer>
+
+	<div class="counter" aria-hidden="true">01<br />—<br />{String(rows.length).padStart(2, '0')}</div>
+</BaseLayout>
+
+<script>
+	import { paintAll } from '../../scripts/paint';
+	import { initReveal } from '../../scripts/reveal';
+	paintAll();
+	initReveal();
+	const clock = document.querySelector('[data-clock]')!;
+	const tick = () => (clock.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }));
+	tick(); setInterval(tick, 30_000);
+</script>
+
+<style is:global>
+	body.ca {
+		--paper: #f7f5f0; --ink: #1b1a17; --mute: #8a857b;
+		--rv-bg: var(--paper); --rv-ink: var(--ink); --rv-line: var(--ink);
+		background: var(--paper); color: var(--ink);
+		font-family: 'Instrument Serif', Georgia, serif;
+	}
+	.ca a { color: inherit; text-decoration: none; }
+	.ca a:hover, .ca a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+
+<style>
+	.top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; padding: 1.25rem clamp(1rem, 3vw, 2.5rem); font-size: 1.05rem; background: var(--paper); }
+	.name { letter-spacing: .06em; }
+
+	.hero {
+		display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem;
+		padding: clamp(3rem, 10vh, 7rem) clamp(1rem, 3vw, 2.5rem) 4rem;
+	}
+	h1 { grid-column: 1 / 9; font-weight: 400; font-size: clamp(2.6rem, 6.4vw, 6.2rem); line-height: .98; letter-spacing: -.01em; }
+	h1 em { color: var(--mute); }
+	.amp { font-style: italic; }
+	.meta { grid-column: 1 / 5; font: 11px/1.7 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); }
+	.portrait { grid-column: 9 / 13; grid-row: 1 / 3; align-self: end; }
+	.portrait canvas { width: 100%; height: auto; display: block; }
+	figcaption { margin-top: .5rem; font-size: .8rem; }
+
+	.index { padding: 2rem clamp(1rem, 3vw, 2.5rem) 6rem; }
+	.index-head, li { display: grid; grid-template-columns: 4rem 2.2fr 1fr 6rem; gap: 1rem; align-items: baseline; }
+	.index-head { font: 10px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); padding-bottom: .6rem; border-bottom: 1px solid var(--ink); }
+	ol { list-style: none; margin: 0; padding: 0; }
+	li { padding: .9rem 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); cursor: crosshair; transition: padding .3s, color .3s; }
+	.nm { font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.1; }
+	.no, .yr { font: 11px 'IBM Plex Mono', monospace; color: var(--mute); }
+	.rl { font-style: italic; color: var(--mute); }
+	ol:hover li { color: var(--mute); }
+	ol li:hover { color: var(--ink); padding-left: 1rem; }
+
+	.foot { display: flex; justify-content: space-between; padding: 1.25rem clamp(1rem, 3vw, 2.5rem); font-size: .95rem; border-top: 1px solid var(--ink); }
+	.counter { position: fixed; right: 1rem; top: 50%; transform: translateY(-50%); font: 10px/1.3 'IBM Plex Mono', monospace; text-align: center; color: var(--mute); }
+
+	@media (max-width: 800px) {
+		h1, .meta, .portrait { grid-column: 1 / -1; grid-row: auto; }
+		.index-head, li { grid-template-columns: 2.5rem 1fr 4rem; }
+		.rl, .index-head span:nth-child(3) { display: none; }
+		.counter { display: none; }
+		.top nav { font-size: .9rem; }
+	}
+	@media (prefers-reduced-motion: reduce) { li { transition: none; } }
+</style>

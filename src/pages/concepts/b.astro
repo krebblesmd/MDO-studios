@@ -1,0 +1,150 @@
+---
+// CONCEPT B — "Night Notebook" · dark · balanced
+// Refs: Jaspreet (calm night, warm accent word, numbered works) + JouJou inspo (fixed paper card, typewriter text, // nav).
+import '@fontsource/instrument-serif';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile, work, creative } from '../../content/profile';
+---
+
+<BaseLayout title="Concept B — Night Notebook" bodyClass="cb">
+	<canvas class="sky" aria-hidden="true"></canvas>
+
+	<header class="bar">
+		<nav aria-label="Main">
+			<a href="#work">WORK</a> // <a href="#about">ABOUT</a> // <a href="#work">PHOTOGRAPHY</a> // <a href="#contact">CONTACT</a>
+		</nav>
+		<nav aria-label="Elsewhere">
+			<a href={`mailto:${profile.email}`}>EMAIL</a> // <a href={profile.linkedin}>LINKEDIN</a>
+		</nav>
+	</header>
+
+	<div class="split">
+		<aside class="card" id="about">
+			<div class="card-top"><span>MDO Studios</span><span>© 2026</span></div>
+			<p class="type">
+				<a href="#about">Hi :) I'm Minh.</a><br />
+				<a href="#about">Business student at UT Austin McCombs,</a><br />
+				<a href="#work">founder, analyst, and</a><br />
+				<a href="#work">maker of images.</a><span class="caret" aria-hidden="true">_</span>
+			</p>
+			<figure>
+				<canvas width="300" height="360" data-paint="minh portrait night" data-hues="220,30" data-mono aria-hidden="true"></canvas>
+				<figcaption>[your photo here]<br />{profile.city}</figcaption>
+			</figure>
+			<dl class="facts">
+				<dt>education</dt><dd>{profile.degree} — {profile.gradYear}</dd>
+				<dt>contact</dt><dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
+			</dl>
+		</aside>
+
+		<main class="field" id="work">
+			<h1>Selected <em>works</em></h1>
+			<div class="cols">
+				<section aria-labelledby="h-biz">
+					<h2 id="h-biz"><span>I.</span> The business</h2>
+					<ol>
+						{work.map((w, i) => (
+							<li data-reveal data-title={w.name} data-year={w.years} data-sub={w.note} data-hues={w.hues}>
+								<span class="n">{String(i + 1).padStart(2, '0')}.</span>
+								<span><b>{w.name}</b><small>{w.role} · {w.years}</small></span>
+							</li>
+						))}
+					</ol>
+				</section>
+				<section aria-labelledby="h-art">
+					<h2 id="h-art"><span>II.</span> The art</h2>
+					<ol>
+						{creative.map((c, i) => (
+							<li data-reveal data-title={c.name} data-year={c.years} data-sub={c.note} data-hues={c.hues}>
+								<span class="n">{String(i + 1).padStart(2, '0')}.</span>
+								<span><b>{c.name}</b><small>{c.role}</small></span>
+							</li>
+						))}
+					</ol>
+				</section>
+			</div>
+			<footer id="contact" class="foot">{profile.city} — notes, ventures &amp; images. [TODO: your sign-off line]</footer>
+		</main>
+	</div>
+</BaseLayout>
+
+<script>
+	import { paintAll } from '../../scripts/paint';
+	import { initReveal } from '../../scripts/reveal';
+	paintAll();
+	initReveal();
+
+	// quiet star field
+	const c = document.querySelector<HTMLCanvasElement>('.sky')!;
+	const ctx = c.getContext('2d')!;
+	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	let stars: { x: number; y: number; r: number; p: number }[] = [];
+	function size() {
+		c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
+		stars = Array.from({ length: 160 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height * 0.85, r: Math.random() * 1.2 * devicePixelRatio, p: Math.random() * 6 }));
+	}
+	function draw(t: number) {
+		ctx.clearRect(0, 0, c.width, c.height);
+		for (const s of stars) {
+			ctx.globalAlpha = reduce ? 0.6 : 0.35 + 0.35 * Math.sin(t / 1400 + s.p);
+			ctx.fillStyle = '#f3ead8';
+			ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+		}
+		if (!reduce) requestAnimationFrame(draw);
+	}
+	size(); addEventListener('resize', size); requestAnimationFrame(draw);
+</script>
+
+<style is:global>
+	body.cb {
+		--night: #0b1020; --paper: #f4f1e8; --ink: #15161a; --star: #efe6d2; --ember: #e8825a;
+		--rv-bg: var(--paper); --rv-ink: var(--ink); --rv-line: var(--star);
+		background: linear-gradient(180deg, #070a16 0%, #121a33 55%, #3a2a3d 85%, #6b3b35 100%) fixed;
+		color: var(--star);
+		font-family: 'IBM Plex Mono', ui-monospace, monospace;
+		min-height: 100vh;
+	}
+	.cb a { color: inherit; }
+</style>
+
+<style>
+	.sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+	.bar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 1.25rem; font-size: 11px; letter-spacing: .08em; background: color-mix(in srgb, var(--night) 70%, transparent); backdrop-filter: blur(8px); }
+	.bar a { text-decoration: none; }
+	.bar a:hover { color: var(--ember); }
+
+	.split { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: clamp(1.5rem, 4vw, 4rem); padding: 1.5rem 1.25rem 4rem; }
+	.card { position: sticky; top: 3.5rem; align-self: start; background: var(--paper); color: var(--ink); padding: 1rem; font-size: 12px; line-height: 1.55; }
+	.card-top { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 1.5rem; }
+	.type a { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+	.caret { animation: blink 1s steps(1) infinite; }
+	@keyframes blink { 50% { opacity: 0; } }
+	figure { margin: 1.25rem 0 0; display: grid; grid-template-columns: 1fr auto; gap: .75rem; align-items: end; }
+	figure canvas { width: 100%; height: auto; display: block; }
+	figcaption { font-size: 10px; color: #777; text-align: right; }
+	.facts { margin-top: 1.25rem; display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; font-size: 11px; }
+	dt { color: #777; text-decoration: underline; }
+
+	h1 { font: 400 clamp(3rem, 8vw, 7rem)/1 'Instrument Serif', serif; margin: 2rem 0 3rem; color: var(--star); }
+	h1 em { color: var(--ember); }
+	.cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); }
+	h2 { font: italic 400 1.6rem 'Instrument Serif', serif; border-bottom: 1px solid color-mix(in srgb, var(--star) 30%, transparent); padding-bottom: .5rem; margin-bottom: .5rem; }
+	h2 span { font: 11px 'IBM Plex Mono', monospace; color: var(--ember); margin-right: .5rem; font-style: normal; }
+	ol { list-style: none; padding: 0; margin: 0; }
+	li { display: grid; grid-template-columns: 2.5rem 1fr; padding: .85rem 0; border-bottom: 1px solid color-mix(in srgb, var(--star) 12%, transparent); cursor: crosshair; transition: color .25s, transform .25s; }
+	li b { display: block; font: 400 1.35rem/1.15 'Instrument Serif', serif; }
+	li small { font-size: 11px; opacity: .6; }
+	.n { font-size: 11px; color: var(--ember); padding-top: .35rem; }
+	li:hover { transform: translateX(6px); }
+	li:hover b { color: var(--ember); }
+	.foot { margin-top: 5rem; font-size: 11px; opacity: .6; }
+
+	@media (max-width: 860px) {
+		.split, .cols { grid-template-columns: 1fr; }
+		.card { position: static; }
+		.bar { font-size: 10px; flex-direction: column; }
+	}
+	@media (prefers-reduced-motion: reduce) { .caret { animation: none; } li { transition: none; } }
+</style>

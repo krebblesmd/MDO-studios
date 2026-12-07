@@ -1,0 +1,134 @@
+---
+// CONCEPT C — "The Research Board" · light paper · balanced
+// Refs: Home inspo 1 (pinned fragments linked by red/blue lines, legend, page number)
+// + bizar.ro (coordinates, hover reveal) + Julie Cate (FIG. labels).
+import '@fontsource/instrument-serif';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile, work, creative } from '../../content/profile';
+
+// Hand-placed positions on the board (percent of board width/height) and sizes.
+const layout = [
+	{ x: 34, y: 8, w: 15, h: 20 }, { x: 56, y: 2, w: 12, h: 16 }, { x: 76, y: 10, w: 18, h: 34 },
+	{ x: 30, y: 40, w: 20, h: 22 }, { x: 58, y: 34, w: 15, h: 26 }, { x: 80, y: 56, w: 14, h: 18 },
+	{ x: 40, y: 70, w: 16, h: 22 }, { x: 62, y: 72, w: 14, h: 20 }, { x: 8, y: 66, w: 13, h: 24 },
+];
+const items = [...work, ...creative].slice(0, layout.length).map((e, i) => ({ ...e, ...layout[i] }));
+const hub = { x: 52, y: 50 };
+const isRed = (k: string) => k === 'venture' || k === 'creative' || k === 'service';
+---
+
+<BaseLayout title="Concept C — The Research Board" bodyClass="cc">
+	<header class="strip">
+		<span>MDO STUDIOS &nbsp;|&nbsp; PORTFOLIO &nbsp;|&nbsp; {profile.city.toUpperCase()} &nbsp;|&nbsp; 2026</span>
+		<nav aria-label="Main"><a href="#board">Work</a> <a href="#board">Photography</a> <a href={`mailto:${profile.email}`}>Contact</a></nav>
+	</header>
+
+	<main>
+		<div class="intro">
+			<h1>Minh Do</h1>
+			<p class="kicker"><em>“The work in between.”</em> <span class="todo">[TODO: your line]</span></p>
+			<p>
+				Business student at {profile.school} ({profile.degree}, {profile.gradYear}).
+				Founder of two ventures, analyst in two student investment funds, consultant,
+				and photographer. This board maps how the pieces connect.
+			</p>
+			<ul class="legend" aria-label="Legend">
+				<li><i class="red"></i> Ventures, service &amp; creative</li>
+				<li><i class="blue"></i> Investing &amp; consulting</li>
+			</ul>
+			<p class="hint">Hover a fragment.</p>
+		</div>
+
+		<section id="board" class="board" aria-label="Work board">
+			<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+				{items.map((it, i) => (
+					<line data-line={i} class={isRed(it.kind) ? 'red' : 'blue'}
+						x1={it.x + it.w / 2} y1={it.y + it.h / 2} x2={hub.x} y2={hub.y} vector-effect="non-scaling-stroke" />
+				))}
+			</svg>
+
+			<div class="hub" style={`left:${hub.x}%;top:${hub.y}%`} aria-hidden="true"><em>MD</em><small>STUDIOS</small></div>
+
+			{items.map((it, i) => (
+				<article class="frag" data-i={i} data-reveal data-title={it.name} data-year={it.years} data-sub={it.note} data-hues={it.hues}
+					style={`left:${it.x}%;top:${it.y}%;width:${it.w}%;height:${it.h}%;--tilt:${(i % 3) - 1}deg`}>
+					<canvas width="240" height="240" data-paint={it.name} data-hues={it.hues} {...(i % 2 ? { 'data-mono': '' } : {})} aria-hidden="true"></canvas>
+					<p><b>FIG. {i + 1}</b> {it.name}<span>{it.role} · {it.years}</span></p>
+				</article>
+			))}
+		</section>
+	</main>
+
+	<footer class="page">01</footer>
+</BaseLayout>
+
+<script>
+	import { paintAll } from '../../scripts/paint';
+	import { initReveal } from '../../scripts/reveal';
+	paintAll();
+	initReveal();
+	const board = document.querySelector('.board')!;
+	document.querySelectorAll<HTMLElement>('.frag').forEach((f) => {
+		const line = document.querySelector(`[data-line="${f.dataset.i}"]`);
+		f.addEventListener('pointerenter', () => { board.classList.add('focus'); line?.classList.add('lit'); f.classList.add('lit'); });
+		f.addEventListener('pointerleave', () => { board.classList.remove('focus'); line?.classList.remove('lit'); f.classList.remove('lit'); });
+	});
+</script>
+
+<style is:global>
+	body.cc {
+		--paper: #f5f2ea; --ink: #1d1c1a; --mute: #7d786d; --red: #b3261e; --blue: #1f2f7a;
+		--rv-bg: var(--paper); --rv-ink: var(--ink); --rv-line: var(--red);
+		background: var(--paper); color: var(--ink);
+		font-family: 'Helvetica Neue', Arial, sans-serif;
+	}
+	.cc a { color: inherit; }
+</style>
+
+<style>
+	.strip { display: flex; justify-content: space-between; gap: 1rem; margin: 1rem clamp(1rem, 3vw, 2rem) 0; padding-bottom: .4rem; border-bottom: 1px solid var(--ink); font-size: 10px; letter-spacing: .08em; }
+	.strip nav { display: flex; gap: 1rem; text-transform: uppercase; }
+	.strip a { text-decoration: none; }
+	.strip a:hover { color: var(--red); }
+
+	main { position: relative; display: grid; grid-template-columns: minmax(240px, 22%) 1fr; gap: 2rem; padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem; }
+	.intro { font-size: 12.5px; line-height: 1.55; max-width: 34ch; }
+	h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: .75rem; }
+	.kicker { font: italic 1.4rem/1.2 'Instrument Serif', serif; margin-bottom: 1rem; }
+	.todo { display: block; font: 10px 'IBM Plex Mono', monospace; color: var(--mute); font-style: normal; }
+	.legend { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: .5rem; }
+	.legend i { display: inline-block; width: 22px; height: 1.5px; vertical-align: middle; margin-right: .6rem; transform: rotate(-30deg); }
+	i.red { background: var(--red); } i.blue { background: var(--blue); }
+	.hint { margin-top: 2rem; font: 10px 'IBM Plex Mono', monospace; text-transform: uppercase; color: var(--mute); }
+
+	.board { position: relative; height: min(78vh, 760px); min-height: 520px; }
+	.lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+	line { stroke-width: 1; opacity: .7; transition: opacity .3s, stroke-width .3s; }
+	line.red { stroke: var(--red); } line.blue { stroke: var(--blue); }
+	.focus line { opacity: .12; }
+	.focus line.lit { opacity: 1; stroke-width: 2; }
+
+	.hub { position: absolute; transform: translate(-50%, -50%); font: 3.2rem/1 'Instrument Serif', serif; color: var(--blue); text-align: center; }
+	.hub small { display: block; font: 9px 'IBM Plex Mono', monospace; letter-spacing: .2em; color: var(--ink); }
+
+	.frag { position: absolute; display: flex; flex-direction: column; transform: rotate(var(--tilt)); transition: transform .35s, filter .35s, opacity .35s; cursor: crosshair; background: #fff; padding: 4px; box-shadow: 0 1px 2px #0002; }
+	.frag canvas { flex: 1; min-height: 0; width: 100%; object-fit: cover; display: block; }
+	.frag p { font: 9px/1.3 'IBM Plex Mono', monospace; padding-top: 4px; }
+	.frag p span { display: block; color: var(--mute); }
+	.focus .frag { opacity: .45; filter: grayscale(1); }
+	.focus .frag.lit { opacity: 1; filter: none; transform: rotate(0) scale(1.06); z-index: 5; }
+
+	.page { position: absolute; left: clamp(1rem, 3vw, 2rem); bottom: 1rem; font-size: 11px; }
+
+	@media (max-width: 860px) {
+		main { grid-template-columns: 1fr; }
+		.board { height: auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+		.lines, .hub { display: none; }
+		.frag { position: static; width: auto !important; height: auto !important; transform: none; }
+		.frag canvas { aspect-ratio: 1; }
+		.page { position: static; padding: 0 1rem 1rem; }
+	}
+	@media (prefers-reduced-motion: reduce) { .frag, line { transition: none; } }
+</style>

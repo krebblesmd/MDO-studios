@@ -1,13 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+const concepts = [
+	{ href: '/concepts/a', name: 'A — The Index', note: 'Light paper · professional first · editorial serif, numbered list, hover reveal' },
+	{ href: '/concepts/b', name: 'B — Night Notebook', note: 'Dark night · balanced · paper card, typewriter notes, business vs. art' },
+	{ href: '/concepts/c', name: 'C — The Research Board', note: 'Light paper · balanced · pinned fragments linked by red/blue lines' },
+];
 ---
 
-<BaseLayout>
-	<!-- Placeholder only. The real hero is designed after references are reviewed. -->
-	<main class="min-h-screen grid place-items-center p-8 text-center">
-		<div>
-			<h1 class="text-4xl font-semibold">Minh Do</h1>
-			<p class="mt-2 opacity-70">Portfolio in progress.</p>
-		</div>
+<BaseLayout title="Minh Do — homepage concepts">
+	<!-- Temporary chooser while we pick a hero direction. -->
+	<main class="min-h-screen max-w-2xl mx-auto px-6 py-20 font-mono text-sm">
+		<h1 class="text-xl mb-8">Homepage concepts — pick one to refine</h1>
+		<ul class="space-y-6">
+			{concepts.map((c) => (
+				<li>
+					<a class="underline underline-offset-4 text-base" href={c.href}>{c.name}</a>
+					<p class="opacity-60 mt-1">{c.note}</p>
+				</li>
+			))}
+		</ul>
 	</main>
 </BaseLayout>
