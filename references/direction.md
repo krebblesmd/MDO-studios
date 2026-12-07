@@ -25,3 +25,5 @@ captions, technical annotations, and hover moments that reveal detail.
 - 2026-12-07 — Focus: explore "balanced" and "professional first" homepages.
 - 2026-12-07 — Public contact: UT email, LinkedIn, résumé PDF (phone removed). Never show phone.
 - Source of truth for facts: Minh's résumé (Dec 2026). Nothing beyond it without asking.
+- 2026-12-07 — Round 1 feedback: prefers the darker vibe (B, C). Hero text placement and readability like Jaspreet's (left, calm). Remove connector lines and hover crosshair lines (done everywhere). Right side of hero = blended architectural photo-collage: B&W photo fragments, translucent planes, rust/terracotta timber, stepped cut-out edges, sand-coloured moon with light beam. Built as Concept D.
+- Collage fragments will use Minh's own photography (rendered B&W); procedural textures are placeholders only.

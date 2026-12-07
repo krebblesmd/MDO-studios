@@ -1,5 +1,5 @@
 // Hover reveal (inspired by the detail on bizar.ro): a preview that "de-pixelates"
-// into view, crosshair lines, and a live x/y readout. Mouse/trackpad only;
+// into view with a live x/y readout. Mouse/trackpad only;
 // respects prefers-reduced-motion.
 import { paint } from './paint';
 import '../styles/reveal.css';
@@ -12,7 +12,7 @@ export function initReveal(selector = '[data-reveal]') {
 	layer.className = 'rv';
 	layer.setAttribute('aria-hidden', 'true');
 	layer.innerHTML = `
-		<div class="rv-h"></div><div class="rv-v"></div>
+		
 		<div class="rv-card">
 			<div class="rv-top"><span class="rv-title"></span><span class="rv-year"></span></div>
 			<canvas width="280" height="180"></canvas>
@@ -21,8 +21,6 @@ export function initReveal(selector = '[data-reveal]') {
 	document.body.append(layer);
 
 	const card = layer.querySelector<HTMLElement>('.rv-card')!;
-	const hLine = layer.querySelector<HTMLElement>('.rv-h')!;
-	const vLine = layer.querySelector<HTMLElement>('.rv-v')!;
 	const out = layer.querySelector<HTMLCanvasElement>('canvas')!;
 	const octx = out.getContext('2d')!;
 	const src = document.createElement('canvas');
@@ -59,8 +57,6 @@ export function initReveal(selector = '[data-reveal]') {
 		const flipX = cx > innerWidth - 340 ? -310 : 24;
 		const flipY = cy > innerHeight - 260 ? -240 : 24;
 		card.style.transform = `translate(${cx + flipX}px, ${cy + flipY}px)`;
-		hLine.style.transform = `translateY(${ty}px)`;
-		vLine.style.transform = `translateX(${tx}px)`;
 		q('.rv-xy').textContent = `x ${String(Math.round(tx)).padStart(4, '0')}  y ${String(Math.round(ty)).padStart(4, '0')}`;
 		raf = requestAnimationFrame(loop);
 	}

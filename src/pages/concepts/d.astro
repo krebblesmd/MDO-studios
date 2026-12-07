@@ -1,0 +1,176 @@
+---
+// CONCEPT D — "Night Collage" · dark dusk · balanced
+// Direction from Minh (2026-12-07): B/C darker vibe; hero text placed like Jaspreet's
+// (left, calm, easy to read); no connector/crosshair lines; right side = blended
+// architectural photo-collage (B&W photo fragments, rust planes, translucent panes, moon).
+import '@fontsource/instrument-serif';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile, work, creative } from '../../content/profile';
+---
+
+<BaseLayout title="Concept D — Night Collage" bodyClass="cd">
+	<canvas class="sky" aria-hidden="true"></canvas>
+
+	<header class="nav">
+		<nav aria-label="Main"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+		<div class="nav-r"><a href="#">Résumé ↗</a><span class="sep" aria-hidden="true"></span><span class="studio">MDO Studios</span></div>
+	</header>
+
+	<section class="hero" id="about">
+		<div class="copy">
+			<p class="hello">Hello, I'm</p>
+			<h1>Minh Do</h1>
+			<p class="tag">Business student at UT Austin McCombs.<br />I build ventures, invest, and make images.</p>
+			<p class="meta">{profile.degree} · {profile.gradYear} · {profile.city}</p>
+		</div>
+
+		<div class="art" aria-hidden="true">
+			<div class="l beam" data-depth="8"></div>
+			<div class="l moon" data-depth="6"><canvas width="200" height="200" data-texture="moon"></canvas></div>
+			<div class="l frag sky-f" data-depth="10"><canvas width="420" height="520" data-texture="sky"></canvas></div>
+			<div class="l frag city-f" data-depth="18"><canvas width="560" height="420" data-texture="city"></canvas><span>FIG. 1 — Austin [your photo]</span></div>
+			<div class="l pane" data-depth="24"></div>
+			<div class="l rust-a" data-depth="30"><canvas width="520" height="140" data-texture="rust"></canvas></div>
+			<div class="l frag city-g" data-depth="26"><canvas width="320" height="300" data-texture="city" data-seed="7"></canvas><span>FIG. 2 — [your photo]</span></div>
+			<div class="l floor-f" data-depth="14"><canvas width="520" height="300" data-texture="floor"></canvas></div>
+			<div class="l rust-c" data-depth="20"><canvas width="300" height="160" data-texture="rust" data-seed="11"></canvas></div>
+			<div class="l rust-b" data-depth="36"><canvas width="460" height="40" data-texture="rust" data-seed="3"></canvas></div>
+		</div>
+	</section>
+
+	<main class="works" id="work">
+		<h2 class="works-h">Selected <em>works</em></h2>
+		<div class="cols">
+			<section aria-labelledby="h-biz">
+				<h3 id="h-biz"><span>I.</span> The business</h3>
+				<ol>
+					{work.map((w, i) => (
+						<li data-reveal data-title={w.name} data-year={w.years} data-sub={w.note} data-hues={w.hues}>
+							<span class="n">{String(i + 1).padStart(2, '0')}.</span>
+							<span><b>{w.name}</b><small>{w.role} · {w.years}</small></span>
+						</li>
+					))}
+				</ol>
+			</section>
+			<section aria-labelledby="h-art">
+				<h3 id="h-art"><span>II.</span> The art</h3>
+				<ol>
+					{creative.map((c, i) => (
+						<li data-reveal data-title={c.name} data-year={c.years} data-sub={c.note} data-hues={c.hues}>
+							<span class="n">{String(i + 1).padStart(2, '0')}.</span>
+							<span><b>{c.name}</b><small>{c.role}</small></span>
+						</li>
+					))}
+				</ol>
+			</section>
+		</div>
+	</main>
+
+	<footer class="foot" id="contact">
+		<span>{profile.city}</span>
+		<span><a href={`mailto:${profile.email}`}>Email</a> · <a href={profile.linkedin}>LinkedIn</a> · <a href="#">Résumé</a></span>
+	</footer>
+</BaseLayout>
+
+<script>
+	import { paintCollage, parallax } from '../../scripts/collage';
+	import { initReveal } from '../../scripts/reveal';
+	paintCollage();
+	parallax(document.querySelector('.art')!);
+	initReveal();
+
+	const c = document.querySelector<HTMLCanvasElement>('.sky')!;
+	const ctx = c.getContext('2d')!;
+	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	let stars: { x: number; y: number; r: number; p: number }[] = [];
+	function size() {
+		c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
+		stars = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height * 0.6, r: Math.random() * 1.1 * devicePixelRatio, p: Math.random() * 6 }));
+	}
+	function draw(t: number) {
+		ctx.clearRect(0, 0, c.width, c.height);
+		for (const s of stars) {
+			ctx.globalAlpha = reduce ? 0.5 : 0.3 + 0.3 * Math.sin(t / 1500 + s.p);
+			ctx.fillStyle = '#f3ead8';
+			ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+		}
+		if (!reduce) requestAnimationFrame(draw);
+	}
+	size(); addEventListener('resize', size); requestAnimationFrame(draw);
+</script>
+
+<style is:global>
+	body.cd {
+		--ink: #ece4d4; --mute: #a59f95; --ember: #e08a62; --paper: #f2ede2;
+		--rv-bg: var(--paper); --rv-ink: #17171a; --rv-line: #17171a;
+		color: var(--ink);
+		background: linear-gradient(180deg, #0a0f1d 0%, #1a2440 38%, #4a4058 62%, #8a5a4e 80%, #2a1c1c 100%) fixed;
+		font-family: 'Instrument Serif', Georgia, serif;
+	}
+	.cd a { color: inherit; text-decoration: none; }
+	.cd a:hover, .cd a:focus-visible { color: var(--ember); }
+</style>
+
+<style>
+	.sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+
+	.nav { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 2rem clamp(1.25rem, 3vw, 2.5rem); font: 13px 'IBM Plex Mono', monospace; letter-spacing: .1em; text-transform: uppercase; }
+	.nav nav { display: flex; gap: 2.2rem; }
+	.nav-r { display: flex; align-items: center; gap: 1.5rem; }
+	.sep { width: 1px; height: 1.1rem; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+	.studio { color: var(--mute); text-transform: none; letter-spacing: .02em; }
+
+	.hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 2rem; padding: 7rem clamp(1.25rem, 3vw, 2.5rem) 3rem; }
+	.hello { font-style: italic; font-size: clamp(1.6rem, 2.4vw, 2.3rem); color: var(--ink); }
+	h1 { font-weight: 400; font-size: clamp(4.5rem, 10vw, 9.5rem); line-height: .92; letter-spacing: -.01em; margin: .2rem 0 1.6rem; }
+	.tag { font-size: clamp(1.25rem, 1.8vw, 1.7rem); line-height: 1.45; font-style: italic; color: var(--ink); max-width: 36ch; }
+	.meta { margin-top: 2rem; font: 11px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+
+	/* ---- collage ---- */
+	.art { position: relative; width: 100%; aspect-ratio: 1 / .92; }
+	.l { position: absolute; transition: filter .4s, transform .5s; }
+	.l canvas { display: block; width: 100%; height: 100%; }
+	.frag span { position: absolute; left: 0; bottom: -1.4rem; font: 9px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); opacity: 0; transition: opacity .3s; white-space: nowrap; }
+
+	.moon { left: 64%; top: 1%; width: 15%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; opacity: .92; }
+	.beam { left: 58%; top: 12%; width: 26%; height: 70%; background: linear-gradient(180deg, rgb(201 180 138 / .32), rgb(201 180 138 / 0)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 30% 100%); }
+	.sky-f { left: 0; top: 4%; width: 44%; height: 64%; clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 88%); mix-blend-mode: screen; opacity: .5; mask-image: linear-gradient(90deg, transparent, #000 35%); }
+	.city-f { left: 3%; top: 34%; width: 54%; height: 42%; filter: brightness(.82) contrast(1.08); clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 94%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
+	.pane { left: 38%; top: 6%; width: 28%; height: 74%; background: linear-gradient(160deg, rgb(255 255 255 / .16), rgb(255 255 255 / .04)); backdrop-filter: blur(3px) brightness(1.15); }
+	.rust-a { left: 40%; top: 15%; width: 56%; height: 15%; transform: skewY(-7deg); opacity: .62; mix-blend-mode: hard-light; filter: saturate(.7); clip-path: polygon(0 35%, 10% 35%, 10% 0, 68% 0, 68% 18%, 100% 18%, 100% 72%, 86% 72%, 86% 100%, 22% 100%, 22% 82%, 0 82%); }
+	.city-g { filter: brightness(.8); left: 70%; top: 40%; width: 27%; height: 30%; clip-path: polygon(0 12%, 18% 12%, 18% 0, 100% 0, 100% 78%, 82% 78%, 82% 100%, 8% 100%, 8% 86%, 0 86%); }
+	.floor-f { left: 30%; top: 66%; width: 58%; height: 32%; clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); mask-image: linear-gradient(180deg, #000 40%, transparent); opacity: .85; }
+	.rust-b { left: 26%; top: 62%; width: 50%; height: 4.5%; transform: skewY(5deg); opacity: .55; filter: saturate(.7); }
+
+	.rust-c { left: 52%; top: 24%; width: 30%; height: 16%; transform: skewY(-7deg); opacity: .4; mix-blend-mode: hard-light; filter: saturate(.6); clip-path: polygon(0 0, 100% 0, 100% 60%, 70% 60%, 70% 100%, 0 100%); }
+	.frag:hover { filter: brightness(1) contrast(1.1); }
+	.frag:hover span { opacity: 1; }
+
+	/* ---- works ---- */
+	.works { padding: 6rem clamp(1.25rem, 3vw, 2.5rem) 4rem; }
+	.works-h { font-weight: 400; font-size: clamp(3rem, 7vw, 6rem); line-height: 1; margin-bottom: 3rem; }
+	.works-h em { color: var(--ember); }
+	.cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); }
+	h3 { font-weight: 400; font-style: italic; font-size: 1.7rem; padding-bottom: .5rem; margin-bottom: .5rem; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+	h3 span { font: 11px 'IBM Plex Mono', monospace; color: var(--ember); margin-right: .5rem; font-style: normal; }
+	ol { list-style: none; margin: 0; padding: 0; }
+	li { display: grid; grid-template-columns: 2.5rem 1fr; padding: .9rem 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); cursor: pointer; transition: transform .25s; }
+	li b { display: block; font-weight: 400; font-size: 1.45rem; line-height: 1.15; }
+	li small { font: 11px 'IBM Plex Mono', monospace; color: var(--mute); }
+	.n { font: 11px 'IBM Plex Mono', monospace; color: var(--ember); padding-top: .4rem; }
+	li:hover { transform: translateX(6px); }
+	li:hover b { color: var(--ember); }
+
+	.foot { display: flex; justify-content: space-between; padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem) 2rem; font: 12px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+
+	@media (max-width: 860px) {
+		.nav { padding: 1.25rem; font-size: 11px; }
+		.nav nav { gap: 1.1rem; }
+		.studio, .sep { display: none; }
+		.hero { grid-template-columns: 1fr; padding-top: 6rem; gap: 1rem; min-height: auto; }
+		.cols { grid-template-columns: 1fr; }
+	}
+	@media (prefers-reduced-motion: reduce) { .l, li { transition: none; } }
+</style>
