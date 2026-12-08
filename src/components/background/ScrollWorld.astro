@@ -80,18 +80,30 @@ const lights = blocks.flatMap(([a, b, top]) =>
 		</g>
 	</svg>
 
+	<div class="gl"></div>
 	<div class="grade"></div>
 </div>
 
 <script>
 	import { scrollWorld } from '../../scripts/world';
-	scrollWorld(document.querySelector<HTMLElement>('[data-world]')!);
+	const root = document.querySelector<HTMLElement>('[data-world]')!;
+	const state = scrollWorld(root);
+	// The 3D scene loads after the page is idle; the flat SVG scene shows until then
+	// (and stays as the fallback if WebGL is unavailable).
+	const load = () => import('../../scripts/scene3d')
+		.then(({ scene3d }) => { scene3d(root.querySelector<HTMLElement>('.gl')!, state); requestAnimationFrame(() => root.classList.add('gl-on')); })
+		.catch(() => {});
+	'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 1500 }) : setTimeout(load, 300);
 </script>
 
 <style>
 	.world { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--w0-a); --tilt: 0; --lights: 0; --sun: 1; }
 	.world > * { position: absolute; left: 0; width: 100%; }
-	.sky, .w-stars, .grade { inset: 0; height: 100%; }
+	.sky, .w-stars, .grade, .gl { inset: 0; height: 100%; }
+	.gl { opacity: 0; transition: opacity 1.4s ease; }
+	.gl :global(canvas) { display: block; width: 100%; height: 100%; }
+	.gl-on .gl { opacity: 1; }
+	.gl-on :is(.far, .near, .w-stars) { opacity: 0; transition: opacity 1.4s ease; }
 	.sky { background: linear-gradient(180deg, var(--sky-a, var(--w0-a)) 0%, var(--sky-b, var(--w0-b)) 55%, var(--sky-c, var(--w0-c)) 100%); }
 	.w-stars { opacity: calc(.25 + (1 - var(--sun)) * .75); translate: 0 calc(var(--tilt) * 12vh); }
 
