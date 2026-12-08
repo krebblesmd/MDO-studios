@@ -23,21 +23,22 @@ Add a dependency only when it clearly earns its place; ask before adding UI or m
 - Read `references/direction.md` before any design work: it is the full decision log.
 - Token-efficient: targeted edits, one build, one small screenshot per change, short replies.
 
-## Approved design (as of v0.5-italiana, Dec 2026) — preserve unless Minh says otherwise
+## Approved design (as of v0.6-austin, Dec 2026) — preserve unless Minh says otherwise
 - **Vibe:** dark, calm, chic, "pretentious in a good way", lightly editorial. Simple like jaspreetsingh.xyz.
 - **Structure:** single page — Hero → 01 About → 02 Work → 03 Contact → footer. Sections use
   `Section.astro`: sticky numbered label + display title left, content right.
-- **Hero:** text top-left ("Hello, I'm" / big "Minh Do" / two-line intro / small label);
+- **Hero:** text top-left ("Hello, I'm" / "Minh Do" on ONE line in Bodoni Moda, may overlap the art / two-line intro / small label);
   right side = architectural photo-collage (B&W photo fragments, translucent pane, rust timber
-  slabs with stepped edges, perspective floor, sand moon + light beam), gentle mouse parallax.
+  slabs with stepped edges, perspective floor; NO moon), gentle mouse parallax; hidden below 860px.
   Collage textures are placeholders → replace with Minh's own photos (B&W).
-- **Background:** night-to-dusk gradient with faint twinkling stars.
-- **Type:** Italiana = display (name, titles; thickened with a fine text-stroke on the name);
+- **Background:** `ScrollWorld` — one scroll-scrubbed camera move: sunset, Minh on a hill overlooking the Austin skyline (UT Tower, Capitol, Frost, Austonian, Independence) → tilt up into the night sky → back down to the city lit at night. Simple flat silhouettes.
+- **Type:** Bodoni Moda (upright) = the name; Italiana = section titles;
   Bodoni Moda italic = italic accents (`.accent`); Inter = nav/labels (uppercase, wide tracking).
 - **Colour:** ivory text, muted grey, champagne accent, hairline dividers. No orange.
 - **Interaction:** work list hover = de-pixelating preview card with x/y readout (`reveal.ts`).
 - **Rejected:** crosshair lines, connector lines, light/paper base, monospace/typewriter text,
-  Instrument Serif, Cormorant.
+  Instrument Serif, Cormorant, the moon, anything revolving around a centre, monument/column concepts (main element on hold).
+- **Process:** show a barebones mockup in chat before building any new design.
 - **Facts:** only from Minh's résumé (`src/content/profile.ts`). Public contact = UT email,
   LinkedIn, résumé PDF. Never the phone number.
 

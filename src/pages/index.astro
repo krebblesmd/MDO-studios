@@ -2,14 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/layout/Nav.astro';
 import Footer from '../components/layout/Footer.astro';
+import ScrollWorld from '../components/background/ScrollWorld.astro';
 import Hero from '../components/sections/Hero.astro';
 import Section from '../components/sections/Section.astro';
 import WorkList from '../components/sections/WorkList.astro';
 import { profile } from '../content/profile';
 ---
 
-<BaseLayout bodyClass="site">
-	<canvas class="stars" aria-hidden="true"></canvas>
+<BaseLayout bodyClass="site world-page">
+	<ScrollWorld />
 	<Nav />
 
 	<main>
@@ -41,13 +42,9 @@ import { profile } from '../content/profile';
 	<Footer />
 </BaseLayout>
 
-<script>
-	import { starfield } from '../scripts/sky';
-	starfield(document.querySelector<HTMLCanvasElement>('.stars')!);
-</script>
 
 <style>
-	.stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+	:global(body.world-page) { background: var(--night); }
 	.todo { margin-top: 2rem; }
 	p + p { margin-top: 1.2rem; }
 	.contact { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hair); }

@@ -1,14 +1,85 @@
 ---
-// Reusable, independent scroll-driven background (see src/scripts/world.ts).
-// Drop it once at the top of <body>; it sits behind everything and needs no props.
+// Reusable scroll-driven background (src/scripts/world.ts): one continuous camera move.
+// Sunset — Minh overlooks the Austin skyline (UT Tower, Capitol, Frost Bank Tower,
+// Austonian, Independence Tower) → tilt up into the sky → night → tilt back down to the
+// same view at night with the city lit. Simple flat silhouettes, few subjects.
+// Without JS (or with reduced motion) it stays a calm static sunset/night scene.
+
+// Rect buildings that get night window lights: [x1, x2, top]
+const blocks: [number, number, number][] = [
+	[800, 830, 250], [875, 900, 230], [955, 980, 210], [1085, 1115, 220], [1120, 1160, 260],
+	[1165, 1200, 240], [1210, 1260, 290], [905, 950, 160], [1032, 1074, 290], [1036, 1078, 175],
+];
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const lights = blocks.flatMap(([a, b, top]) =>
+	Array.from({ length: 3 }, () => ({ x: a + 4 + rnd() * (b - a - 10), y: top + 12 + rnd() * (330 - top) })));
 ---
 
 <div class="world" aria-hidden="true" data-world>
 	<div class="sky"></div>
-	<div class="glow"></div>
-	<canvas class="photo a" data-tex="city"></canvas>
-	<canvas class="photo b" data-tex="sky"></canvas>
 	<canvas class="w-stars"></canvas>
+
+	<svg class="far" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice">
+		<defs>
+			<radialGradient id="sunGlow"><stop offset="0" style="stop-color: var(--scene-sun); stop-opacity: .55" /><stop offset="1" style="stop-color: var(--scene-sun); stop-opacity: 0" /></radialGradient>
+			<radialGradient id="cityGlow"><stop offset="0" style="stop-color: var(--champagne); stop-opacity: .35" /><stop offset="1" style="stop-color: var(--champagne); stop-opacity: 0" /></radialGradient>
+		</defs>
+		<g class="sun">
+			<circle cx="1290" cy="215" r="160" fill="url(#sunGlow)" />
+			<circle cx="1290" cy="215" r="30" style="fill: var(--scene-sun)" />
+		</g>
+		<ellipse class="city-glow" cx="900" cy="330" rx="420" ry="90" fill="url(#cityGlow)" />
+		<g class="skyline">
+			<!-- low city under the hill -->
+			<rect x="0" y="328" width="520" height="32" />
+			<rect x="1270" y="318" width="70" height="42" /><rect x="1345" y="328" width="95" height="32" />
+			<!-- UT Tower + Main Building -->
+			<rect x="520" y="318" width="120" height="42" />
+			<rect x="563" y="190" width="34" height="128" />
+			<rect x="557" y="172" width="46" height="18" />
+			<rect x="566" y="162" width="28" height="10" />
+			<rect x="572" y="148" width="16" height="14" />
+			<rect x="578" y="134" width="4" height="14" />
+			<!-- Texas Capitol -->
+			<rect x="650" y="330" width="140" height="30" />
+			<rect x="698" y="302" width="44" height="28" />
+			<path d="M698 302 Q720 250 742 302 Z" />
+			<rect x="716" y="262" width="8" height="16" />
+			<rect x="719" y="248" width="2" height="14" />
+			<!-- downtown -->
+			<rect x="800" y="250" width="30" height="110" />
+			<polygon points="835,360 835,190 870,170 870,360" />
+			<rect x="875" y="230" width="25" height="130" />
+			<polygon points="905,360 905,160 912,150 912,140 920,130 927,96 934,130 942,140 942,150 950,160 950,360" />
+			<rect x="926" y="70" width="2" height="28" />
+			<rect x="955" y="210" width="25" height="150" />
+			<path d="M985 360 L985 120 Q1003.5 96 1022 120 L1022 360 Z" />
+			<rect x="1032" y="290" width="42" height="70" /><rect x="1028" y="230" width="42" height="60" />
+			<rect x="1036" y="175" width="42" height="55" /><rect x="1030" y="125" width="42" height="50" />
+			<rect x="1036" y="100" width="32" height="25" />
+			<rect x="1085" y="220" width="30" height="140" /><rect x="1120" y="260" width="40" height="100" />
+			<rect x="1165" y="240" width="35" height="120" /><rect x="1210" y="290" width="50" height="70" />
+		</g>
+		<g class="lights">
+			{lights.map((l) => <rect x={l.x.toFixed(1)} y={l.y.toFixed(1)} width="3" height="4" />)}
+			<rect class="ut-lit" x="557" y="172" width="46" height="18" />
+		</g>
+	</svg>
+
+	<svg class="near" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice">
+		<defs>
+			<radialGradient id="aura"><stop offset="0" style="stop-color: var(--scene-sun); stop-opacity: .28" /><stop offset="1" style="stop-color: var(--scene-sun); stop-opacity: 0" /></radialGradient>
+		</defs>
+		<circle class="aura" cx="424" cy="286" r="70" fill="url(#aura)" />
+		<path class="hill" d="M0 276 C 200 266, 370 282, 462 314 C 520 334, 560 350, 610 360 L0 360 Z" />
+		<!-- Minh, standing, looking out over the city -->
+		<g class="me">
+			<circle cx="424" cy="268" r="6" />
+			<path d="M416 277 Q424 272 432 277 L433 296 L429 296 L428 309 L425 309 L424 298 L423 309 L420 309 L419 296 L415 296 Z" />
+		</g>
+	</svg>
+
 	<div class="grade"></div>
 </div>
 
@@ -18,17 +89,26 @@
 </script>
 
 <style>
-	.world { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--w0-a); --p: 0; --ph-a: 0; --ph-b: 0; --stars: .45; }
-	.world > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-	.sky { background: linear-gradient(180deg, var(--sky-a, var(--w0-a)) 0%, var(--sky-b, var(--w0-b)) 48%, var(--sky-c, var(--w0-c)) 86%, var(--sky-a, var(--w0-a)) 100%); }
-	/* moonlit horizon glow that slowly travels across the journey */
-	.glow { background: radial-gradient(60% 40% at calc(70% - var(--p) * 40%) calc(78% - var(--p) * 20%), color-mix(in srgb, var(--champagne) 16%, transparent), transparent 70%); }
-	/* immersive B&W photography: slow crossfade + subtle cinematic drift (max 1.06×) */
-	.photo { object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(.55); mix-blend-mode: soft-light; transform-origin: 60% 40%; }
-	.photo.a { opacity: calc(var(--ph-a) * .55); transform: scale(calc(1 + var(--p) * .06)) translateY(calc(var(--p) * -3%)); }
-	.photo.b { opacity: calc(var(--ph-b) * .5); transform: scale(calc(1.06 - var(--p) * .05)) translateX(calc(var(--p) * 2%)); }
-	.w-stars { opacity: var(--stars); }
-	/* consistent colour grade + vignette keeps foreground text readable */
-	.grade { background: radial-gradient(120% 90% at 50% 40%, transparent 40%, color-mix(in srgb, var(--night) 70%, transparent)), linear-gradient(180deg, color-mix(in srgb, var(--night) 10%, transparent), transparent 30%); }
-	@media (prefers-reduced-motion: reduce) { .photo { transform: none !important; } }
+	.world { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--w0-a); --tilt: 0; --lights: 0; --sun: 1; }
+	.world > * { position: absolute; left: 0; width: 100%; }
+	.sky, .w-stars, .grade { inset: 0; height: 100%; }
+	.sky { background: linear-gradient(180deg, var(--sky-a, var(--w0-a)) 0%, var(--sky-b, var(--w0-b)) 55%, var(--sky-c, var(--w0-c)) 100%); }
+	.w-stars { opacity: calc(.25 + (1 - var(--sun)) * .75); translate: 0 calc(var(--tilt) * 12vh); }
+
+	/* the camera tilts up: the city drops away, the near hill faster (parallax depth) */
+	.far, .near { bottom: 0; height: 40vh; }
+	.far { translate: 0 calc(var(--tilt) * 62vh); }
+	.near { translate: 0 calc(var(--tilt) * 90vh); }
+	.skyline { fill: var(--scene-far); }
+	.hill, .me { fill: var(--scene-near); }
+	.sun { opacity: var(--sun); translate: 0 calc((1 - var(--sun)) * 90px); }
+	.city-glow { opacity: var(--lights); }
+	.lights { fill: var(--champagne); opacity: calc(var(--lights) * .85); }
+	.ut-lit { opacity: .55; }
+	.aura { opacity: calc(.6 + var(--lights) * .4); }
+
+	.grade { background: radial-gradient(120% 90% at 50% 35%, transparent 45%, color-mix(in srgb, var(--night) 60%, transparent)); }
+
+	@media (max-width: 700px) { .far, .near { height: 26vh; } }
+	@media (prefers-reduced-motion: reduce) { .far, .near, .w-stars, .sun { translate: none; } }
 </style>

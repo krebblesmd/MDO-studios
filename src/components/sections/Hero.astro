@@ -16,8 +16,6 @@ const { art = true } = Astro.props;
 	</div>
 
 	<div class="art" aria-hidden="true">
-		<div class="l beam" data-depth="8"></div>
-		<div class="l moon" data-depth="6"><canvas width="200" height="200" data-texture="moon"></canvas></div>
 		<div class="l frag sky-f" data-depth="10"><canvas width="420" height="520" data-texture="sky"></canvas></div>
 		<div class="l frag city-f" data-depth="18"><canvas width="560" height="420" data-texture="city"></canvas><span>Fig. 1 — Austin</span></div>
 		<div class="l pane" data-depth="24"></div>
@@ -43,7 +41,7 @@ const { art = true } = Astro.props;
 	.no-art .art { visibility: hidden; }
 	.copy { position: relative; z-index: 3; }
 	/* one-line masthead, allowed to overlap the art for a bolder editorial feel */
-	h1 { white-space: nowrap; font-size: clamp(4.4rem, 14vw, 14rem); line-height: .88; letter-spacing: .005em; margin: .12em 0 .32em; -webkit-text-stroke: .014em currentColor; paint-order: stroke fill; text-shadow: 0 0 40px rgb(10 14 26 / .35); }
+	h1 { white-space: nowrap; font-family: var(--font-name); font-weight: 400; font-size: clamp(3.9rem, 12vw, 12rem); line-height: .92; letter-spacing: -.015em; margin: .1em 0 .3em; text-shadow: 0 0 40px rgb(10 14 26 / .35); }
 	.tag { font-size: clamp(1.15rem, 1.55vw, 1.45rem); line-height: 1.55; max-width: 36ch; color: var(--ivory); }
 	.meta { margin-top: 2.4rem; }
 
@@ -54,8 +52,6 @@ const { art = true } = Astro.props;
 	.frag:hover { filter: contrast(1.1); }
 	.frag:hover span { opacity: 1; }
 
-	.moon { left: 64%; top: 1%; width: 15%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; opacity: .9; }
-	.beam { left: 58%; top: 12%; width: 26%; height: 70%; background: linear-gradient(180deg, rgb(214 193 156 / .3), rgb(214 193 156 / 0)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 30% 100%); }
 	.sky-f { left: 0; top: 4%; width: 44%; height: 64%; clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 88%); mix-blend-mode: screen; opacity: .5; mask-image: linear-gradient(90deg, transparent, #000 35%); }
 	.city-f { left: 3%; top: 34%; width: 54%; height: 42%; filter: brightness(.82) contrast(1.08); clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 94%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
 	.pane { left: 38%; top: 6%; width: 28%; height: 74%; background: linear-gradient(160deg, rgb(255 255 255 / .15), rgb(255 255 255 / .03)); backdrop-filter: blur(3px) brightness(1.15); }
@@ -66,7 +62,8 @@ const { art = true } = Astro.props;
 	.rust-b { left: 26%; top: 62%; width: 50%; height: 4.5%; transform: skewY(5deg); opacity: .55; filter: saturate(.7); }
 
 	@media (max-width: 860px) {
-		.hero { grid-template-columns: 1fr; padding-top: 7rem; gap: 1.5rem; min-height: auto; }
+		.hero { grid-template-columns: 1fr; padding-top: 7rem; gap: 1.5rem; }
+		.art { display: none; } /* keep the Austin scene clean on small screens */
 	}
 	@media (prefers-reduced-motion: reduce) { .l { transition: none; } }
 </style>
