@@ -1,0 +1,87 @@
+---
+// Round 4 concepts: continuous scroll-driven background (ScrollWorld) + a signature 3D
+// element (Monument). 3 shapes × 2 hero modes. The real index page is untouched.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Nav from '../../../components/layout/Nav.astro';
+import Footer from '../../../components/layout/Footer.astro';
+import ScrollWorld from '../../../components/background/ScrollWorld.astro';
+import Hero from '../../../components/sections/Hero.astro';
+import Section from '../../../components/sections/Section.astro';
+import WorkStage from '../../../components/sections/WorkStage.astro';
+import Monument from '../../../components/sections/Monument.astro';
+import { profile } from '../../../content/profile';
+
+const shapes = [
+	{ slug: 'gate', name: 'Moon gate' },
+	{ slug: 'orbit', name: 'Orbit' },
+	{ slug: 'stair', name: 'Spiral stair' },
+] as const;
+const modes = [
+	{ slug: 'front', name: 'In the hero' },
+	{ slug: 'blend', name: 'Collage blends in' },
+] as const;
+export function getStaticPaths() {
+	return ['gate', 'orbit', 'stair'].flatMap((s) => ['front', 'blend'].map((m) => ({ params: { combo: `${s}-${m}` } })));
+}
+const [shape, mode] = Astro.params.combo!.split('-') as ['gate' | 'orbit' | 'stair', 'front' | 'blend'];
+const label = `${shapes.find((s) => s.slug === shape)!.name} · ${modes.find((m) => m.slug === mode)!.name}`;
+---
+
+<BaseLayout bodyClass="site world-page" title={`Minh Do — ${label} (concept)`}>
+	<ScrollWorld />
+	<Monument shape={shape} mode={mode} />
+	<Nav />
+
+	<main>
+		<Hero art={mode === 'blend'} />
+
+		<WorkStage variant="monument" />
+
+		<Section id="about" number="02" label="About" title="A student of <em>business</em>, and of images.">
+			<p>
+				I study Management Information Systems at the McCombs School of Business at UT Austin.
+				I've founded two ventures, research equities with two student investment groups, and consult
+				with Alpha Consulting Group.
+			</p>
+			<p class="todo label">[Section content to be directed]</p>
+		</Section>
+
+		<Section id="contact" number="03" label="Contact" title="Say <em>hello</em>.">
+			<ul class="contact">
+				<li><span class="label">Email</span><a class="accent" href={`mailto:${profile.email}`}>{profile.email}</a></li>
+				<li><span class="label">LinkedIn</span><a class="accent" href={profile.linkedin}>in/minhdo29</a></li>
+				<li><span class="label">Résumé</span><a class="accent" href="#">Download PDF <span aria-hidden="true">↗</span></a></li>
+			</ul>
+		</Section>
+	</main>
+
+	<Footer />
+
+	<nav class="switch" aria-label="Concepts">
+		<div>
+			<span class="label">Element</span>
+			{shapes.map((s) => <a href={`/concepts/world/${s.slug}-${mode}`} aria-current={s.slug === shape ? 'page' : undefined}>{s.name}</a>)}
+		</div>
+		<div>
+			<span class="label">Hero</span>
+			{modes.map((m) => <a href={`/concepts/world/${shape}-${m.slug}`} aria-current={m.slug === mode ? 'page' : undefined}>{m.name}</a>)}
+		</div>
+	</nav>
+</BaseLayout>
+
+<style>
+	/* the ScrollWorld replaces the static gradient on this page */
+	:global(body.world-page) { background: var(--night); }
+	.todo { margin-top: 2rem; }
+	p + p { margin-top: 1.2rem; }
+	.contact { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hair); }
+	.contact li { display: grid; grid-template-columns: 8rem 1fr; align-items: baseline; padding: 1.2rem 0; border-bottom: 1px solid var(--hair); }
+	.contact a { font-size: clamp(1.3rem, 2.2vw, 1.9rem); }
+
+	.switch { position: fixed; z-index: 30; right: 1rem; bottom: 1rem; display: grid; gap: .45rem; padding: .7rem 1rem; border: 1px solid var(--hair); background: color-mix(in srgb, var(--night) 82%, transparent); backdrop-filter: blur(8px); font: 500 10px var(--font-ui); letter-spacing: .1em; text-transform: uppercase; }
+	.switch div { display: flex; gap: 1rem; align-items: baseline; }
+	.switch .label { width: 4.2rem; font-size: 9px; }
+	.switch a { color: var(--mute); }
+	.switch a[aria-current] { color: var(--champagne); }
+	@media (max-width: 700px) { .switch { top: .5rem; bottom: auto; left: .5rem; right: .5rem; } .switch div { gap: .7rem; } .switch .label { width: auto; } }
+</style>

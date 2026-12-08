@@ -2,9 +2,12 @@
 // Hero: calm left-aligned intro (Jaspreet-style placement) + architectural photo-collage.
 // Collage layers use procedural placeholder textures until Minh's photos are added.
 import { profile } from '../../content/profile';
+// art={false}: keep the right column empty so a 3D element can take its place.
+interface Props { art?: boolean }
+const { art = true } = Astro.props;
 ---
 
-<section class="hero" id="top">
+<section class:list={['hero', { 'no-art': !art }]} id="top">
 	<div class="copy">
 		<p class="hello accent">Hello, I'm</p>
 		<h1 class="display">Minh Do</h1>
@@ -29,14 +32,18 @@ import { profile } from '../../content/profile';
 <script>
 	import { paintCollage, parallax } from '../../scripts/collage';
 	paintCollage();
-	parallax(document.querySelector('.art')!);
+	const art = document.querySelector<HTMLElement>('.hero:not(.no-art) .art');
+	if (art) parallax(art);
 </script>
 
 <style>
 	.hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 2rem; padding: 8rem var(--gutter) 4rem; }
 	.copy { align-self: start; padding-top: clamp(1rem, 9vh, 6rem); }
 	.hello { font-size: clamp(1.4rem, 2vw, 1.9rem); }
-	h1 { font-size: clamp(5rem, 11.5vw, 11rem); line-height: .88; letter-spacing: .005em; margin: .12em 0 .32em; -webkit-text-stroke: .014em currentColor; paint-order: stroke fill; text-shadow: 0 0 40px rgb(10 14 26 / .35); }
+	.no-art .art { visibility: hidden; }
+	.copy { position: relative; z-index: 3; }
+	/* one-line masthead, allowed to overlap the art for a bolder editorial feel */
+	h1 { white-space: nowrap; font-size: clamp(4.4rem, 14vw, 14rem); line-height: .88; letter-spacing: .005em; margin: .12em 0 .32em; -webkit-text-stroke: .014em currentColor; paint-order: stroke fill; text-shadow: 0 0 40px rgb(10 14 26 / .35); }
 	.tag { font-size: clamp(1.15rem, 1.55vw, 1.45rem); line-height: 1.55; max-width: 36ch; color: var(--ivory); }
 	.meta { margin-top: 2.4rem; }
 

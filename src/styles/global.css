@@ -18,6 +18,12 @@
 
 	--gutter: clamp(1.25rem, 4vw, 3.5rem);
 
+	/* ScrollWorld sky keyframes (top / middle / horizon): dusk → night → deep night → pre-dawn */
+	--w0-a: #0a0f1f; --w0-b: #263052; --w0-c: #7a5249;
+	--w1-a: #070a14; --w1-b: #121a31; --w1-c: #33293f;
+	--w2-a: #04060d; --w2-b: #0b1222; --w2-c: #1b1a2b;
+	--w3-a: #080b16; --w3-b: #1d2136; --w3-c: #6a4a42;
+
 	--rv-bg: var(--ivory); --rv-ink: var(--night); --rv-line: var(--ivory);
 }
 

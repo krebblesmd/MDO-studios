@@ -37,3 +37,13 @@ captions, technical annotations, and hover moments that reveal detail.
     - Photo totem: ALET strip turned upright on a curved drum (CSS 3D + Lenis inertial scroll, ~4 KB).
   - Feng-shui motion rules used in all three: slow curved easing (no darting), ~7 s idle "breath", balanced centred axis, five elements from the hero (wood = rust timber, fire = moonlight, earth = sand/floor, metal = champagne hairlines, water = night gradient and flowing motion), spiral/drum paths for chi flow.
   - Decision pending: which concept, and which libraries to keep.
+- 2026-12-07 — Round 4: Timber/Pillar columns liked but "not speaking". Fewer images. Main element should already be in the hero and reveal itself more on scroll; not only vertical shapes; striking, with personality.
+  - Approved: hero name "Minh Do" on one line, bigger (up to 14rem), allowed to overlap the art (masthead feel). Applied to the real hero.
+  - Built `ScrollWorld` (reusable fixed background, no new libraries): scroll-scrubbed sky colour interpolation (dusk → night → deep night → pre-dawn, tokens `--w0…--w3` in global.css), stars brighten with the night, two B&W photo layers crossfade with ≤1.06× camera drift, horizon glow travels, constant grade + vignette for readability. Native scroll, reverses naturally, reduced-motion = no drift/inertia.
+  - Built `Monument` (Three.js) with 3 shapes × 2 hero modes at `/concepts/world/{gate,orbit,stair}-{front,blend}`:
+    - Moon gate: feng-shui garden portal — 7 timber arcs (one per Work entry) framing the moon; turns to bring the active entry to the top.
+    - Orbit: timber slabs orbit the moon on a tilted champagne ring.
+    - Spiral stair: timber steps rise through a shaft of light toward the moon.
+    - front = element stands in the hero ~70% assembled; blend = hero collage pulls inward and dissolves as the element assembles in its place.
+  - Only 2 photo fragments in the element + 2 in the background.
+  - Decision pending: shape + mode.

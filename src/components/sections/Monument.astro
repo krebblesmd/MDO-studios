@@ -1,0 +1,29 @@
+---
+// Fixed full-viewport layer for the 3D monument (src/scripts/monument.ts).
+// Sits between the ScrollWorld background and the page content. Needs WorkStage on the page.
+interface Props { shape: 'gate' | 'orbit' | 'stair'; mode: 'front' | 'blend' }
+const { shape, mode } = Astro.props;
+---
+
+<div class="monument" aria-hidden="true" data-monument data-shape={shape} data-mode={mode}></div>
+
+<script>
+	import { initStage } from '../../scripts/stage';
+	const host = document.querySelector<HTMLElement>('[data-monument]')!;
+	const stage = initStage(document.querySelector<HTMLElement>('[data-stage]')!);
+	const start = async () => {
+		try {
+			const { monument } = await import('../../scripts/monument');
+			monument(host, stage, host.dataset.shape as 'gate', host.dataset.mode as 'front');
+		} catch {
+			// Static fallback (no WebGL): bring the hero collage back.
+			document.querySelector('.hero')?.classList.remove('no-art');
+		}
+	};
+	'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 600 }) : setTimeout(start, 100);
+</script>
+
+<style>
+	.monument { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+	.monument :global(canvas) { display: block; width: 100%; height: 100%; }
+</style>
