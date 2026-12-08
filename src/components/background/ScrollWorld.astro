@@ -1,4 +1,9 @@
 ---
+import { getImage } from "astro:assets";
+import sunsetSrc from "../../assets/photos/austin-sunset.jpg";
+import nightSrc from "../../assets/photos/austin-night.jpg";
+const sunset = await getImage({ src: sunsetSrc, width: 2400, format: "webp", quality: 72 });
+const night = await getImage({ src: nightSrc, width: 2400, format: "webp", quality: 72 });
 // Reusable scroll-driven background (src/scripts/world.ts): one continuous camera move.
 // Sunset — Minh overlooks the Austin skyline (UT Tower, Capitol, Frost Bank Tower,
 // Austonian, Independence Tower) → tilt up into the sky → night → tilt back down to the
@@ -80,7 +85,7 @@ const lights = blocks.flatMap(([a, b, top]) =>
 		</g>
 	</svg>
 
-	<div class="gl"></div>
+	<div class="gl" data-sunset={sunset.src} data-night={night.src}></div>
 	<div class="grade"></div>
 </div>
 
@@ -91,7 +96,8 @@ const lights = blocks.flatMap(([a, b, top]) =>
 	// The 3D scene loads after the page is idle; the flat SVG scene shows until then
 	// (and stays as the fallback if WebGL is unavailable).
 	const load = () => import('../../scripts/scene3d')
-		.then(({ scene3d }) => { scene3d(root.querySelector<HTMLElement>('.gl')!, state); requestAnimationFrame(() => root.classList.add('gl-on')); })
+		.then(({ scene3d }) => scene3d(root.querySelector<HTMLElement>('.gl')!, state))
+		.then(() => requestAnimationFrame(() => root.classList.add('gl-on')))
 		.catch(() => {});
 	'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 1500 }) : setTimeout(load, 300);
 </script>

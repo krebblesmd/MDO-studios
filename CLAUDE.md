@@ -23,7 +23,7 @@ Add a dependency only when it clearly earns its place; ask before adding UI or m
 - Read `references/direction.md` before any design work: it is the full decision log.
 - Token-efficient: targeted edits, one build, one small screenshot per change, short replies.
 
-## Approved design (as of v0.7-austin-3d, Dec 2026) — preserve unless Minh says otherwise
+## Approved design (as of v0.8-austin-photo, Dec 2026) — preserve unless Minh says otherwise
 - **Vibe:** dark, calm, chic, "pretentious in a good way", lightly editorial. Simple like jaspreetsingh.xyz.
 - **Structure:** single page — Hero → 01 About → 02 Work → 03 Contact → footer. Sections use
   `Section.astro`: sticky numbered label + display title left, content right.
@@ -31,7 +31,7 @@ Add a dependency only when it clearly earns its place; ask before adding UI or m
   right side = architectural photo-collage (B&W photo fragments, translucent pane, rust timber
   slabs with stepped edges, perspective floor; NO moon), gentle mouse parallax. Currently OFF on the homepage (`<Hero art={false} />`) so the 3D scene is the hero visual.
   Collage textures are placeholders → replace with Minh's own photos (B&W).
-- **Background:** `ScrollWorld` — Three.js scene (`scene3d.ts`, Jaspreet-style silhouettes; flat SVG = loading/no-WebGL fallback). Minh (6'3", lean, dark suit, short hair) stands poised on a grassy crest seen from behind, soft aura; valley of city lights; Austin skyline in haze. One scroll-scrubbed camera move: sunset, Minh on a hill overlooking the Austin skyline (UT Tower, Capitol, Frost, Austonian, Independence) → tilt up into the night sky → back down to the city lit at night. Simple flat silhouettes.
+- **Background:** `ScrollWorld` — Three.js scene (`scene3d.ts`) built on real Austin photos (Unsplash License: sunset over Congress Ave by Ryan Duffy; night rooftop view of Frost Bank Tower by Lewis Guapo, in `src/assets/photos`). High rooftop vantage; Minh (6'3", lean, dark suit, short hair) stands on the ledge seen from behind, soft aura. One scroll-scrubbed camera move: sunset city → tilt up into the stars (photo swaps to night while looking up) → back down to the city lit at night. Flat SVG = loading/no-WebGL fallback.
 - **Type:** Bodoni Moda (upright) = the name; Italiana = section titles;
   Bodoni Moda italic = italic accents (`.accent`); Inter = nav/labels (uppercase, wide tracking).
 - **Colour:** ivory text, muted grey, champagne accent, hairline dividers. No orange.

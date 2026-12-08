@@ -1,15 +1,14 @@
-// Three.js version of the ScrollWorld (art direction after jaspreetsingh.xyz): a quiet,
-// cinematic silhouette scene. Minh — tall, lean, dark suit, short hair — stands poised on a
-// grassy crest, seen from behind, overlooking a valley of city lights and the Austin
-// skyline in haze (UT Tower, Capitol, Frost Bank Tower, Austonian, Independence Tower).
-// Scroll (WorldState from world.ts): sunset → camera tilts up into the stars → back down
-// to the same view at night. Everything is built from primitives; no models to download.
+// Three.js ScrollWorld background: real photographs of Austin seen from a rooftop, layered
+// in depth. Minh — tall, lean, dark suit, short hair — stands on the ledge in the foreground,
+// seen from behind. Scroll (WorldState from world.ts): sunset → camera tilts up into the
+// stars → back down to the same rooftop with the city lit at night.
+// Photos (Unsplash License): sunset — Ryan Duffy (8mbWSDki9so); night — Lewis Guapo (VpA86aEQM4M).
 import {
-	WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Points, BufferGeometry,
-	Float32BufferAttribute, PlaneGeometry, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry,
+	WebGLRenderer, Scene, PerspectiveCamera, Color, Group, Mesh, Points, BufferGeometry,
+	Float32BufferAttribute, PlaneGeometry, BoxGeometry, CylinderGeometry, SphereGeometry,
 	CapsuleGeometry, MeshBasicMaterial, MeshStandardMaterial, PointsMaterial, ShaderMaterial, BackSide,
-	AdditiveBlending, CanvasTexture, SRGBColorSpace, HemisphereLight, DirectionalLight, InstancedMesh,
-	Object3D, Vector3,
+	AdditiveBlending, CanvasTexture, SRGBColorSpace, NoColorSpace, HemisphereLight, DirectionalLight,
+	TextureLoader, Vector3,
 } from 'three';
 import type { WorldState, RGB } from './world';
 
@@ -35,12 +34,6 @@ function cloudTexture(seed: number) {
 		g.beginPath(); g.arc(x, y, rx, 0, 7); g.fill(); g.restore();
 	}
 	return new CanvasTexture(c);
-}
-
-// Ground height: a crest running across the scene at z ≈ -20, falling into the valley beyond.
-function ground(x: number, z: number) {
-	const d = z - (-27 + 3 * Math.sin(x * 0.03));
-	return (d < 0 ? -0.05 * d * d : -0.015 * d * d) + 1.2 * Math.sin(x * 0.021) + 0.4 * Math.sin(x * 0.11 + z * 0.2);
 }
 
 /** Minh, ~1.91 m (6'3"), lean, dark suit, short hair — built facing away from the camera. */
@@ -70,7 +63,7 @@ function figure() {
 	return { g, torso };
 }
 
-export function scene3d(host: HTMLElement, s: WorldState) {
+export function scene3d(host: HTMLElement, s: WorldState): Promise<void> {
 	const narrow = innerWidth < 760;
 	const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
 	renderer.setPixelRatio(Math.min(devicePixelRatio, narrow ? 1.25 : 1.5));
@@ -78,161 +71,121 @@ export function scene3d(host: HTMLElement, s: WorldState) {
 	host.append(renderer.domElement);
 
 	const scene = new Scene();
-	scene.fog = new Fog(0x000000, 60, 950);
 	const camera = new PerspectiveCamera(38, 1, 0.1, 2000);
 	camera.rotation.order = 'YXZ';
 	const dot = dotTexture();
 
-	// Sky dome: gradient + sun glow, coloured live from the scroll state.
-	const sunDir = new Vector3(0.45, 0.04, -1).normalize();
+	// Sky dome: gradient + sun glow, coloured live from the scroll state (seen when looking up).
+	const sunDir = new Vector3(0.45, 0.25, -1).normalize();
 	const sky = new Mesh(new SphereGeometry(1000, 32, 16), new ShaderMaterial({
-		side: BackSide, depthWrite: false, fog: false,
+		side: BackSide, depthWrite: false,
 		uniforms: { top: { value: new Color() }, mid: { value: new Color() }, hor: { value: new Color() }, sunDir: { value: sunDir }, sunAmt: { value: 1 } },
 		vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
 		fragmentShader: `uniform vec3 top, mid, hor, sunDir; uniform float sunAmt; varying vec3 vDir;
 			void main(){ vec3 d = normalize(vDir); float h = d.y;
-				vec3 c = mix(mid, top, smoothstep(0.0, 0.6, h));
-				c = mix(hor, c, smoothstep(-0.03, 0.22, h));
+				vec3 c = mix(mid, top, smoothstep(0.1, 0.8, h));
+				c = mix(hor, c, smoothstep(0.0, 0.35, h));
 				float s = max(dot(d, normalize(sunDir)), 0.0);
-				c += vec3(1.0, 0.86, 0.66) * (pow(s, 10.0) * 0.28 + pow(s, 900.0) * 1.6) * sunAmt;
+				c += vec3(1.0, 0.86, 0.66) * pow(s, 8.0) * 0.22 * sunAmt;
 				gl_FragColor = vec4(c, 1.0); }`,
 	}));
 	scene.add(sky);
 
 	// Stars (fade in as the light goes).
 	const starGeo = new BufferGeometry(); const sp: number[] = [];
-	for (let i = 0; i < 900; i++) { const t = Math.random() * Math.PI * 2, y = 0.08 + Math.random() * 0.92, r = Math.sqrt(1 - y * y); sp.push(Math.cos(t) * r * 900, y * 900, Math.sin(t) * r * 900); }
+	for (let i = 0; i < 900; i++) { const t = Math.random() * Math.PI * 2, y = 0.15 + Math.random() * 0.85, r = Math.sqrt(1 - y * y); sp.push(Math.cos(t) * r * 900, y * 900, Math.sin(t) * r * 900); }
 	starGeo.setAttribute('position', new Float32BufferAttribute(sp, 3));
-	const starMat = new PointsMaterial({ color: 0xf3ead8, size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false });
+	const starMat = new PointsMaterial({ color: 0xf3ead8, size: 1.6, sizeAttenuation: false, transparent: true, depthWrite: false });
 	scene.add(new Points(starGeo, starMat));
 
-	// Soft cloud bands, warm at sunset, cool at night.
+	// Soft cloud bands overhead, warm at sunset, cool at night.
 	const clouds = [0, 1, 2, 3].map((i) => {
-		const m = new Mesh(new PlaneGeometry(520, 130), new MeshBasicMaterial({ map: cloudTexture(11 + i * 7), transparent: true, depthWrite: false, fog: false }));
-		m.position.set(-300 + i * 220, 60 + (i % 2) * 70 + i * 12, -760);
+		const m = new Mesh(new PlaneGeometry(520, 130), new MeshBasicMaterial({ map: cloudTexture(11 + i * 7), transparent: true, depthWrite: false }));
+		m.position.set(-300 + i * 220, 330 + (i % 2) * 90 + i * 20, -760); m.lookAt(0, 0, 0);
 		scene.add(m); return m;
 	});
 	const cloudWarm = new Color(0xf0c2a2), cloudCool = new Color(0x39425f);
 
-	// Far hills, layered in haze.
-	const farMat = new MeshBasicMaterial({ color: tok('--scene-far') });
-	for (const [z, amp, base] of [[-620, 16, -4], [-480, 10, -9]] as const) {
-		const geo = new PlaneGeometry(2400, 120, 120, 1); const pos = geo.attributes.position;
-		for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0) pos.setY(i, 60 + amp * Math.sin(pos.getX(i) * 0.006 + z) + amp * 0.5 * Math.sin(pos.getX(i) * 0.017));
-		const m = new Mesh(geo, farMat); m.position.set(0, base - 60, z); scene.add(m);
-	}
+	// The city: real photographs of Austin (sunset → night), on one far plane that fills the
+	// view at rest and fades into the sky dome at its top edge as the camera tilts up.
+	const D = 420;
+	const loader = new TextureLoader();
+	const load = (url: string) => loader.loadAsync(url).then((t) => { t.colorSpace = NoColorSpace; return t; });
+	const city = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({
+		transparent: true, depthWrite: false,
+		uniforms: { a: { value: null }, b: { value: null }, aA: { value: 1.78 }, bA: { value: 1.5 }, pA: { value: 1 }, mixv: { value: 0 }, lift: { value: 0 } },
+		vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+		fragmentShader: `uniform sampler2D a, b; uniform float aA, bA, pA, mixv, lift; varying vec2 vUv;
+			vec2 cover(vec2 uv, float tA){ vec2 k = pA > tA ? vec2(1.0, tA / pA) : vec2(pA / tA, 1.0); return (uv - 0.5) * k + 0.5; }
+			void main(){
+				vec3 day = texture2D(a, cover(vUv, aA)).rgb, night = texture2D(b, cover(vUv, bA)).rgb;
+				vec3 c = mix(day, night, mixv);
+				float l = dot(c, vec3(0.299, 0.587, 0.114));
+				c = mix(vec3(l), c, 0.82) * (0.78 + lift);          // quiet the colour to suit the site
+				gl_FragColor = vec4(c, smoothstep(1.0, 0.74, vUv.y)); }`,
+	}));
+	city.position.set(0, 0, -D); scene.add(city);
+	const cu = (city.material as ShaderMaterial).uniforms;
 
-	// Austin skyline (scaled ~0.45), across the valley.
-	const city = new Group(); scene.add(city);
-	const bMat = new MeshBasicMaterial({ color: tok('--scene-far') });
-	const S = 0.18, W = S * 1.8, baseY = -12; // heights / widths
-	const windows: number[] = [];
-	const box = (x: number, z: number, w: number, h: number, d: number, y0 = 0, lit = true) => {
-		const m = new Mesh(new BoxGeometry(w * W, h * S, d * W), bMat); m.position.set(x, baseY + (y0 + h / 2) * S, z); city.add(m);
-		if (lit) for (let i = 0; i < Math.round(w * h / 140); i++) windows.push(x + (Math.random() - 0.5) * w * W * 0.85, baseY + (y0 + 4 + Math.random() * (h - 8)) * S, z + d * W / 2 + 0.3);
-		return m;
-	};
-	// UT Tower + Main Building
-	box(-130, -300, 80, 22, 30); box(-130, -300, 18, 94, 18, 0, false); box(-130, -300, 22, 10, 22, 94, false);
-	box(-130, -300, 14, 8, 14, 104, false); box(-130, -300, 3, 10, 3, 112, false);
-	// Texas Capitol
-	box(-60, -280, 90, 22, 34, 0, false); { const d = new Mesh(new CylinderGeometry(9 * W, 9 * W, 14 * S, 20), bMat); d.position.set(-60, baseY + 29 * S, -280); city.add(d); }
-	{ const d = new Mesh(new SphereGeometry(10 * W, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), bMat); d.scale.y = 1.5 * S / W; d.position.set(-60, baseY + 36 * S, -280); city.add(d); }
-	box(-60, -280, 3, 14, 3, 50, false);
-	// Downtown
-	box(10, -330, 22, 120, 22); box(32, -340, 20, 90, 20);
-	box(52, -335, 22, 171, 22);                                                        // 360 Condos
-	box(78, -345, 26, 157, 26);                                                        // Frost Bank Tower
-	{ const c = new Mesh(new ConeGeometry(15 * W, 40 * S, 4), bMat); c.rotation.y = Math.PI / 4; c.position.set(78, baseY + 177 * S, -345); city.add(c); }
-	box(78, -345, 1.6, 30, 1.6, 190, false);
-	box(102, -330, 22, 208, 22);                                                       // Austonian
-	{ const c = new Mesh(new CylinderGeometry(11 * W, 11 * W, 22 * W, 20, 1, false, 0, Math.PI), bMat); c.rotation.z = Math.PI / 2; c.rotation.y = Math.PI / 2; c.position.set(102, baseY + 208 * S, -330); city.add(c); }
-	for (const [dx, y0, h] of [[0, 0, 50], [-5, 50, 45], [6, 95, 45], [-3, 140, 40], [3, 180, 30]]) box(128 + dx, -338, 26, h, 24, y0); // Independence ("Jenga")
-	box(150, -320, 20, 110, 20); box(170, -335, 24, 80, 24); box(192, -325, 18, 60, 18); box(-10, -320, 20, 70, 20); box(-30, -330, 26, 50, 26);
-	const winGeo = new BufferGeometry(); winGeo.setAttribute('position', new Float32BufferAttribute(windows, 3));
-	const winMat = new PointsMaterial({ color: tok('--champagne'), size: 0.9, map: dot, transparent: true, depthWrite: false, blending: AdditiveBlending });
-	city.add(new Points(winGeo, winMat));
+	// Rooftop ledge in the foreground, with a faint lit edge.
+	const ledgeMat = new MeshStandardMaterial({ color: tok('--scene-near'), roughness: 0.9 });
+	const ledge = new Mesh(new BoxGeometry(80, 10, 1.6), ledgeMat); ledge.position.set(0, -5, -14); scene.add(ledge);
+	const lip = new Mesh(new BoxGeometry(80, 0.06, 1.7), new MeshBasicMaterial({ color: tok('--champagne'), transparent: true, opacity: 0.18 }));
+	lip.position.set(0, 0.0, -14); scene.add(lip);
 
-	// Valley of city lights.
-	const lp: number[] = [];
-	const n = narrow ? 1400 : 2600;
-	for (let i = 0; i < n; i++) {
-		const near = Math.random() < 0.55;
-		const x = near ? (Math.random() - 0.5) * 460 : 20 + (Math.random() - 0.5) * 260;
-		const z = near ? -90 - Math.random() * 220 : -260 - Math.random() * 90;
-		lp.push(x, -12.5 + Math.random() * 1.2, z);
-	}
-	const lightGeo = new BufferGeometry(); lightGeo.setAttribute('position', new Float32BufferAttribute(lp, 3));
-	const lightMat = new PointsMaterial({ color: 0xf2d6a8, size: 1.6, map: dot, transparent: true, depthWrite: false, blending: AdditiveBlending });
-	scene.add(new Points(lightGeo, lightMat));
-	const valley = new Mesh(new PlaneGeometry(1600, 700), new MeshBasicMaterial({ color: 0x07080d }));
-	valley.rotation.x = -Math.PI / 2; valley.position.set(0, -12.8, -350); scene.add(valley);
-
-	// Foreground crest with a fringe of grass.
-	const hillGeo = new PlaneGeometry(420, 70, 210, 35); hillGeo.rotateX(-Math.PI / 2); hillGeo.translate(0, 0, -22);
-	const hp = hillGeo.attributes.position;
-	for (let i = 0; i < hp.count; i++) hp.setY(i, ground(hp.getX(i), hp.getZ(i)));
-	hillGeo.computeVertexNormals();
-	const hillMat = new MeshStandardMaterial({ color: tok('--scene-near'), roughness: 1 });
-	scene.add(new Mesh(hillGeo, hillMat));
-	const grass = new InstancedMesh(new ConeGeometry(0.025, 0.32, 3), hillMat, narrow ? 900 : 1800);
-	const o = new Object3D();
-	for (let i = 0; i < grass.count; i++) {
-		const x = (Math.random() - 0.5) * 160, z = -27 + 3 * Math.sin(x * 0.03) + (Math.random() - 0.3) * 4;
-		o.position.set(x, ground(x, z) + 0.12, z); o.rotation.set((Math.random() - 0.5) * 0.5, 0, (Math.random() - 0.5) * 0.5);
-		o.scale.setScalar(0.6 + Math.random() * 0.9); o.updateMatrix(); grass.setMatrixAt(i, o.matrix);
-	}
-	scene.add(grass);
-
-	// Minh.
+	// Minh, standing on the ledge, overlooking the city.
 	const me = figure();
-	const fx = narrow ? -1.2 : -4.5, fz = -27 + 3 * Math.sin(fx * 0.03) + 0.4;
-	me.g.position.set(fx, ground(fx, fz) - 0.02, fz);
-	me.g.rotation.y = 0.08; // a quarter-glance toward the skyline
-	scene.add(me.g);
-	// soft aura behind him so the silhouette always reads
-	const aura = new Mesh(new PlaneGeometry(5, 5), new MeshBasicMaterial({ map: dot, color: tok("--champagne"), transparent: true, opacity: 0.28, depthWrite: false, blending: AdditiveBlending, fog: false }));
-	aura.position.set(fx, me.g.position.y + 1.3, fz - 0.8); scene.add(aura);
+	const fx = narrow ? 1.3 : 1.9;
+	me.g.position.set(fx, 0, -14); me.g.rotation.y = 0.08; scene.add(me.g);
+	const aura = new Mesh(new PlaneGeometry(5, 5), new MeshBasicMaterial({ map: dot, color: tok('--champagne'), transparent: true, opacity: 0.22, depthWrite: false, blending: AdditiveBlending }));
+	aura.position.set(fx, 1.3, -14.8); scene.add(aura);
 
-	// Light: sky fill + sun behind the scene (rim on the silhouette) + soft cool fill from camera side.
-	const hemi = new HemisphereLight(0xffffff, 0x0a0a10, 0.7); scene.add(hemi);
-	const sun = new DirectionalLight(0xffd9b0, 2.2); sun.position.copy(sunDir).multiplyScalar(100); scene.add(sun);
-	const fill = new DirectionalLight(0x9fb0d8, 0.45); fill.position.set(-3, 6, 10); scene.add(fill);
+	// Light: soft sky fill + warm rim from the city/sun + cool fill from camera side.
+	const hemi = new HemisphereLight(0xffffff, 0x0a0a10, 0.6); scene.add(hemi);
+	const rim = new DirectionalLight(0xffd9b0, 2); rim.position.set(30, 20, -100); scene.add(rim);
+	const fill = new DirectionalLight(0x9fb0d8, 0.35); fill.position.set(-3, 6, 10); scene.add(fill);
 
 	function size() {
 		renderer.setSize(innerWidth, innerHeight, false);
 		camera.aspect = innerWidth / innerHeight;
-		camera.fov = camera.aspect < 0.8 ? 52 : 38;
+		camera.fov = camera.aspect < 0.8 ? 50 : 38;
 		camera.updateProjectionMatrix();
+		const h = 2 * D * Math.tan((camera.fov * Math.PI) / 360) * 1.1;
+		city.scale.set(h * camera.aspect * 1.04, h, 1); cu.pA.value = camera.aspect * 1.04;
 	}
 	size(); addEventListener('resize', size);
 
 	const u = (sky.material as ShaderMaterial).uniforms;
-	(function frame(t: number) {
+	const ss = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+	function frame(t: number) {
 		const [top, mid, hor] = s.sky.map(col);
 		u.top.value.copy(top); u.mid.value.copy(mid); u.hor.value.copy(hor);
-		sunDir.set(0.45, 0.04 - (1 - s.sun) * 0.14, -1).normalize();
 		u.sunAmt.value = s.sun;
-		(scene.fog as Fog).color.copy(hor);
-		hemi.color.copy(mid).lerp(new Color(0xffffff), 0.3); hemi.intensity = 0.35 + 0.45 * s.sun;
-		sun.intensity = 2.2 * s.sun; sun.position.copy(sunDir).multiplyScalar(100);
+		// Swap to night while we're looking at the sky, so the city returns already lit.
+		const night = s.reduce ? s.lights : ss((s.p - 0.4) / 0.24);
+		cu.mixv.value = night; cu.lift.value = night * 0.12;
+		hemi.intensity = 0.3 + 0.4 * s.sun; rim.intensity = 0.9 + 1.2 * s.sun;
+		rim.color.set(0xffd9b0).lerp(new Color(0xb8c6ff), night);
 		starMat.opacity = 0.12 + 0.88 * (1 - s.sun);
-		lightMat.opacity = 0.6 + 0.4 * s.lights + (s.reduce ? 0 : Math.sin(t / 900) * 0.04);
-		winMat.opacity = 0.15 + 0.85 * s.lights;
-		clouds.forEach((c, i) => {
+		aura.material.opacity = 0.16 + 0.12 * night;
+		clouds.forEach((c) => {
 			const m = c.material as MeshBasicMaterial;
-			m.color.copy(cloudCool).lerp(cloudWarm, s.sun); m.opacity = 0.18 + 0.27 * s.sun;
-			if (!s.reduce) c.position.x += 0.012 * (1 + i * 0.3);
-			if (c.position.x > 700) c.position.x = -700;
+			m.color.copy(cloudCool).lerp(cloudWarm, s.sun); m.opacity = 0.15 + 0.25 * s.sun;
 		});
-		// breathing, poised
 		if (!s.reduce) { me.torso.scale.x = 1 + Math.sin(t / 1600) * 0.008; me.g.rotation.y = 0.08 + Math.sin(t / 5200) * 0.03; }
 
-		// Camera: tilt up into the sky and back down; gentle cursor parallax.
+		// Camera: tilt up into the sky and back down; gentle cursor parallax (ledge vs. city).
 		const tilt = s.reduce ? 0 : s.tilt;
-		camera.position.set(s.mx * 0.5, 4 - s.my * 0.15 + tilt * 1.5, 0);
-		camera.rotation.set(0.03 + tilt * 1.05 - s.my * 0.015, -s.mx * 0.035, 0);
+		camera.position.set(s.mx * 0.6, 3.45 - s.my * 0.2 + tilt * 1.5, 0);
+		camera.rotation.set(-0.03 + tilt * 1.1 - s.my * 0.012, -s.mx * 0.02, 0);
 		renderer.render(scene, camera);
 		requestAnimationFrame(frame);
-	})(0);
+	}
+
+	const { sunset, night } = host.dataset as { sunset: string; night: string };
+	return Promise.all([load(sunset), load(night)]).then(([a, b]) => {
+		cu.a.value = a; cu.b.value = b;
+		cu.aA.value = a.image.width / a.image.height; cu.bA.value = b.image.width / b.image.height;
+		frame(0);
+	});
 }
