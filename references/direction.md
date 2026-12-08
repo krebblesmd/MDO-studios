@@ -29,3 +29,11 @@ captions, technical annotations, and hover moments that reveal detail.
 - Collage fragments will use Minh's own photography (rendered B&W); procedural textures are placeholders only.
 - 2026-12-07 — Round 2: Concept D layout approved as the base ("decent"). Whole site simplified to Jaspreet-style structure: Hero → About → Work → Contact, sticky numbered section titles. Previous font rejected; direction is more pretentious / chic / slightly editorial. Display font on trial: Bodoni Moda (default), Cormorant Garamond, Italiana; UI text Inter. Restrained palette: ivory, mute, champagne accent.
 - 2026-12-07 — Font chosen: Italiana for display (name, section titles); Bodoni Moda italic for italic accents; Inter for UI. Hero text raised; name thickened with a subtle stroke for a chic, bolder masthead feel.
+- 2026-12-07 — Round 3 (sections after the hero): Minh wants the section after the hero to rise out of the background as a vertical, bizar.ro-style element (bizar.ro = vertical stack of 3D cassettes, one per project, rolling on scroll, cursor-tilted). Also likes the "ALET" Pinterest layout (mixed-size photo strip with tiny corner labels). Site should feel alive, with feng-shui calm: cursor-reactive rotation/perspective, idle floating, smooth inertia, hover-triggered reveals, 3D hover.
+  - Approved: the vertical element holds the Work entries → new order Hero → 01 Work → 02 About → 03 Contact (the plain work list retires once a column is picked).
+  - Built three concepts at `/concepts/column/{timber,pillar,totem}` (switcher bottom-right), each pairing with one library option so both choices can be compared:
+    - Timber column: hero rust slabs stacked into a 3D drum (Three.js, lazy-loaded only near the section; ~150 KB).
+    - Light pillar: moon beam becomes a light shaft, glass panes spiral around it (CSS 3D, no library).
+    - Photo totem: ALET strip turned upright on a curved drum (CSS 3D + Lenis inertial scroll, ~4 KB).
+  - Feng-shui motion rules used in all three: slow curved easing (no darting), ~7 s idle "breath", balanced centred axis, five elements from the hero (wood = rust timber, fire = moonlight, earth = sand/floor, metal = champagne hairlines, water = night gradient and flowing motion), spiral/drum paths for chi flow.
+  - Decision pending: which concept, and which libraries to keep.

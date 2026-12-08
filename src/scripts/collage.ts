@@ -117,6 +117,13 @@ function moon(ctx: CanvasRenderingContext2D, w: number, h: number, r: () => numb
 const painters = { city, sky, floor, rust, moon };
 export type Texture = keyof typeof painters;
 
+/** Paint one placeholder texture onto a new (or given) canvas. */
+export function texture(kind: Texture, w: number, h: number, seed = 1, c = document.createElement('canvas')) {
+	c.width = w; c.height = h;
+	painters[kind](c.getContext('2d', { willReadFrequently: true })!, w, h, rng(97 * seed + 13));
+	return c;
+}
+
 export function paintCollage(root: ParentNode = document) {
 	root.querySelectorAll<HTMLCanvasElement>('canvas[data-texture]').forEach((c, i) => {
 		const fn = painters[c.dataset.texture as Texture];

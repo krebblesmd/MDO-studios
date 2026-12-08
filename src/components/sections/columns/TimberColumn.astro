@@ -1,0 +1,28 @@
+---
+// Concept: Timber column (Three.js, lazy-loaded). See src/scripts/timber.ts.
+---
+
+<div class="host" data-timber></div>
+<div class="glow"></div>
+
+<script>
+	import { initStage } from '../../../scripts/stage';
+	const root = document.querySelector<HTMLElement>('[data-stage]')!;
+	const host = root.querySelector<HTMLElement>('[data-timber]')!;
+	const stage = initStage(root);
+	// Load Three.js only when the section is about to be seen.
+	const io = new IntersectionObserver(async ([e]) => {
+		if (!e.isIntersecting) return;
+		io.disconnect();
+		const { timber } = await import('../../../scripts/timber');
+		timber(host, stage);
+	}, { rootMargin: '100% 0px' });
+	io.observe(root);
+</script>
+
+<style>
+	.host { position: absolute; inset: 0; }
+	.host :global(canvas) { display: block; width: 100%; height: 100%; }
+	/* soft moonlight pool behind the column */
+	.glow { position: absolute; left: 50%; top: 50%; width: min(70vw, 46rem); aspect-ratio: 1; translate: -50% -50%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--champagne) 13%, transparent), transparent); pointer-events: none; }
+</style>

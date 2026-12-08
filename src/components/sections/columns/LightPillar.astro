@@ -1,0 +1,90 @@
+---
+// Concept: Light pillar — CSS 3D only, no libraries. The hero's moon beam stretches into a
+// shaft of light; glass panes (the hero's translucent pane) spiral around it like rising
+// chi. Scroll turns the spiral, the cursor tilts it, panes breathe, hover pulls a pane forward.
+import { work } from '../../../content/profile';
+const n = work.length + 1; // same entries as WorkStage: résumé work + MDO Studios
+const kinds = ['city', 'sky', 'city', 'floor', 'city', 'sky', 'city'];
+---
+
+<div class="pillar">
+	<div class="moon"><canvas data-tex="moon" data-seed="4"></canvas></div>
+	<div class="beam"></div>
+	<div class="pool"></div>
+	<div class="tilt">
+		<div class="helix">
+			{Array.from({ length: n }, (_, i) => (
+				<div class="pane" data-pane={i}>
+					<canvas data-tex={kinds[i % kinds.length]} data-seed={i * 7 + 2}></canvas>
+					<span class="fig">Fig. {i + 1}</span>
+				</div>
+			))}
+		</div>
+	</div>
+</div>
+
+<script>
+	import { initStage } from '../../../scripts/stage';
+	import { texture, type Texture } from '../../../scripts/collage';
+
+	const root = document.querySelector<HTMLElement>('[data-stage]')!;
+	root.querySelectorAll<HTMLCanvasElement>('canvas[data-tex]').forEach((c) => {
+		const big = c.dataset.tex === 'moon';
+		texture(c.dataset.tex as Texture, big ? 200 : 360, big ? 200 : 250, Number(c.dataset.seed), c);
+	});
+
+	const stage = initStage(root);
+	const tilt = root.querySelector<HTMLElement>('.tilt')!;
+	const pillar = root.querySelector<HTMLElement>('.pillar')!;
+	const panes = [...root.querySelectorAll<HTMLElement>('[data-pane]')];
+	const pull = panes.map(() => 0);
+	const A = (Math.PI * 2) / 7; // one turn per seven panes
+
+	panes.forEach((p, i) => {
+		p.addEventListener('pointerenter', () => stage.setHover(i));
+		p.addEventListener('pointerleave', () => stage.setHover(-1));
+		p.addEventListener('click', () => stage.goTo(i));
+	});
+
+	stage.render = (s) => {
+		const e = s.reduce ? 1 : s.enter;
+		const w = pillar.clientWidth;
+		const R = Math.min(Math.max(w * 0.17, 110), 250);
+		const dy = Math.min(Math.max(innerHeight * 0.11, 70), 110);
+		const b = s.reduce ? 0 : 1;
+		pillar.style.opacity = String(e);
+		tilt.style.transform = `translateY(${(1 - e) * 18}vh) scale(${0.72 + 0.28 * e}) rotateX(${6 - s.my * 9}deg) rotateY(${s.mx * 16}deg)`;
+		panes.forEach((p, i) => {
+			const d = i - s.p;
+			const ang = d * A;
+			const face = Math.cos(ang);
+			pull[i] += ((s.hover === i ? 1 : 0) - pull[i]) * (s.reduce ? 1 : 0.1);
+			const bob = b * Math.sin(s.t / 1150 + i * 1.3) * 7;
+			p.style.transform = `translate(-50%, -50%) translateY(${d * dy + bob}px) rotateY(${ang}rad) translateZ(${R + pull[i] * 90}px) scale(${1 + pull[i] * 0.08})`;
+			p.style.opacity = String((0.2 + 0.8 * Math.max(0, face)) * (1 - Math.min(1, Math.abs(d) / 3.6)));
+			p.style.zIndex = String(Math.round(face * 100));
+			p.classList.toggle('lit', s.active === i);
+		});
+	};
+</script>
+
+<style>
+	.pillar { position: absolute; inset: 0; perspective: 1300px; }
+	.tilt { position: absolute; inset: 0; transform-style: preserve-3d; }
+	.helix { position: absolute; left: 50%; top: 52%; width: 0; height: 0; transform-style: preserve-3d; }
+
+	.moon { position: absolute; left: 50%; top: 9%; width: clamp(3rem, 5.5vw, 4.6rem); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; overflow: hidden; opacity: .9; box-shadow: 0 0 60px color-mix(in srgb, var(--champagne) 35%, transparent); }
+	.moon canvas { width: 100%; height: 100%; display: block; }
+	.beam { position: absolute; left: 50%; top: 13%; width: clamp(9rem, 20vw, 17rem); height: 82%; translate: -50% 0; background: linear-gradient(180deg, color-mix(in srgb, var(--champagne) 30%, transparent), transparent 92%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); animation: shimmer 7s ease-in-out infinite; }
+	.pool { position: absolute; left: 50%; bottom: 4%; width: clamp(14rem, 34vw, 30rem); height: 5rem; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--champagne) 22%, transparent), transparent); }
+	@keyframes shimmer { 50% { opacity: .62; } }
+
+	.pane { position: absolute; width: clamp(9.5rem, 15vw, 14rem); aspect-ratio: 1.44; cursor: pointer; backface-visibility: hidden; padding: 6px; background: linear-gradient(160deg, color-mix(in srgb, var(--ivory) 16%, transparent), color-mix(in srgb, var(--ivory) 3%, transparent)); border: 1px solid var(--hair); backdrop-filter: blur(4px); transition: background .5s, border-color .5s; }
+	.pane canvas { display: block; width: 100%; height: 100%; filter: grayscale(1) brightness(.78); opacity: .78; transition: filter .6s, opacity .6s; }
+	.pane.lit { border-color: color-mix(in srgb, var(--champagne) 55%, transparent); }
+	.pane.lit canvas, .pane:hover canvas { filter: grayscale(1) brightness(1); opacity: 1; }
+	.fig { position: absolute; left: 0; bottom: -1.4rem; font: italic 12px var(--font-accent); color: var(--mute); }
+
+	@media (max-width: 860px) { .moon { top: 24%; } .beam { top: 28%; height: 66%; } .helix { top: 56%; } }
+	@media (prefers-reduced-motion: reduce) { .beam { animation: none; } }
+</style>

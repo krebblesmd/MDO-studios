@@ -1,0 +1,80 @@
+---
+// Concept: Photo totem — CSS 3D + Lenis smooth scroll. The Pinterest "ALET" photo strip
+// turned upright: B&W fragments in mixed sizes stacked on a gently curved vertical drum,
+// biggest at the centre (calm focal point), shrinking and receding above and below.
+// Cursor tilts the totem, fragments drift at different depths, hover reveals the caption.
+import { work } from '../../../content/profile';
+const n = work.length + 1;
+const kinds = ['city', 'sky', 'rust', 'city', 'floor', 'sky', 'city'];
+const widths = [64, 46, 72, 52, 60, 42, 68]; // % of the totem width
+const ratios = [1.5, 0.82, 1.3, 1, 1.62, 0.76, 1.25];
+const stepped = [2, 5]; // echo the hero's stepped cut-outs
+---
+
+<div class="totem">
+	<div class="tilt">
+		{Array.from({ length: n }, (_, i) => (
+			<figure class:list={['frag', { step: stepped.includes(i) }]} data-frag={i} style={`--w:${widths[i % 7]}%;--ar:${ratios[i % 7]}`}>
+				<canvas data-tex={kinds[i % 7]} data-seed={i * 5 + 3}></canvas>
+				<figcaption><span>Fig. {String(i + 1).padStart(2, '0')}</span><span class="dot"></span></figcaption>
+			</figure>
+		))}
+	</div>
+</div>
+
+<script>
+	import Lenis from 'lenis';
+	import 'lenis/dist/lenis.css';
+	import { initStage } from '../../../scripts/stage';
+	import { texture, type Texture } from '../../../scripts/collage';
+
+	const root = document.querySelector<HTMLElement>('[data-stage]')!;
+	root.querySelectorAll<HTMLCanvasElement>('canvas[data-tex]').forEach((c) =>
+		texture(c.dataset.tex as Texture, 420, 300, Number(c.dataset.seed), c));
+
+	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if (!reduce) new Lenis({ autoRaf: true, lerp: 0.085 }); // inertial page scroll
+
+	const stage = initStage(root);
+	const totem = root.querySelector<HTMLElement>('.totem')!;
+	const tilt = root.querySelector<HTMLElement>('.tilt')!;
+	const frags = [...root.querySelectorAll<HTMLElement>('[data-frag]')];
+	const depth = frags.map((_, i) => [14, 30, 20, 36, 18, 28, 24][i % 7]);
+
+	frags.forEach((f, i) => {
+		f.addEventListener('pointerenter', () => stage.setHover(i));
+		f.addEventListener('pointerleave', () => stage.setHover(-1));
+		f.addEventListener('click', () => stage.goTo(i));
+	});
+
+	stage.render = (s) => {
+		const e = s.reduce ? 1 : s.enter;
+		const b = s.reduce ? 0 : 1;
+		const gap = Math.min(Math.max(innerHeight * 0.24, 150), 240);
+		totem.style.opacity = String(e);
+		tilt.style.transform = `translateY(${(1 - e) * 22}vh) scale(${0.8 + 0.2 * e}) rotateY(${s.mx * 11}deg) rotateX(${-s.my * 6}deg)`;
+		frags.forEach((f, i) => {
+			const d = i - s.p;
+			const a = Math.abs(d);
+			const sc = 1 - Math.min(a, 3) * 0.16;
+			const bob = b * Math.sin(s.t / 1250 + i * 1.1) * 5;
+			f.style.transform = `translate(-50%, -50%) translate3d(${s.mx * depth[i]}px, ${d * gap + bob}px, ${-a * 140}px) rotateX(${-d * 16}deg) scale(${sc})`;
+			f.style.opacity = String(Math.max(0, 1 - a / 3.2));
+			f.style.zIndex = String(100 - Math.round(a * 10));
+			f.classList.toggle('lit', s.active === i);
+		});
+	};
+</script>
+
+<style>
+	.totem { position: absolute; inset: 0; perspective: 1100px; }
+	.tilt { position: absolute; left: 50%; top: 50%; width: min(26rem, 64vw); translate: -50% 0; transform-style: preserve-3d; }
+	.frag { position: absolute; left: 50%; top: 0; width: var(--w); aspect-ratio: var(--ar); margin: 0; cursor: pointer; }
+	.frag canvas { display: block; width: 100%; height: 100%; filter: grayscale(1) brightness(.7) contrast(1.05); transition: filter .8s cubic-bezier(.22, .8, .24, 1); }
+	.frag.step canvas { clip-path: polygon(0 10%, 16% 10%, 16% 0, 100% 0, 100% 84%, 86% 84%, 86% 100%, 0 100%); }
+	.frag.lit canvas { filter: grayscale(.85) brightness(.95) contrast(1.08); }
+	.frag:hover canvas { filter: grayscale(.15) brightness(1) contrast(1.05); }
+	figcaption { position: absolute; left: 0; right: 0; top: calc(100% + .55rem); display: flex; justify-content: space-between; align-items: center; font: italic 12px var(--font-accent); color: var(--mute); opacity: 0; transition: opacity .6s; }
+	.frag.lit figcaption, .frag:hover figcaption { opacity: 1; }
+	.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--champagne); }
+</style>

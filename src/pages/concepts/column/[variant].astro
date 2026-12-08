@@ -1,0 +1,86 @@
+---
+// Round 3 concepts: "01 Work" as a vertical element rising out of the night.
+// Same approved hero; only the section after it differs between variants.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Nav from '../../../components/layout/Nav.astro';
+import Footer from '../../../components/layout/Footer.astro';
+import Hero from '../../../components/sections/Hero.astro';
+import Section from '../../../components/sections/Section.astro';
+import WorkStage from '../../../components/sections/WorkStage.astro';
+import TimberColumn from '../../../components/sections/columns/TimberColumn.astro';
+import LightPillar from '../../../components/sections/columns/LightPillar.astro';
+import PhotoTotem from '../../../components/sections/columns/PhotoTotem.astro';
+import { profile } from '../../../content/profile';
+
+const variants = [
+	{ slug: 'timber', name: 'Timber column', tech: 'Three.js' },
+	{ slug: 'pillar', name: 'Light pillar', tech: 'CSS 3D' },
+	{ slug: 'totem', name: 'Photo totem', tech: 'CSS 3D + Lenis' },
+];
+export function getStaticPaths() {
+	return ['timber', 'pillar', 'totem'].map((variant) => ({ params: { variant } }));
+}
+const { variant } = Astro.params;
+const current = variants.find((v) => v.slug === variant)!;
+---
+
+<BaseLayout bodyClass="site" title={`Minh Do — ${current.name} (concept)`}>
+	<canvas class="stars" aria-hidden="true"></canvas>
+	<Nav />
+
+	<main>
+		<Hero />
+
+		<WorkStage variant={variant!}>
+			{variant === 'timber' && <TimberColumn />}
+			{variant === 'pillar' && <LightPillar />}
+			{variant === 'totem' && <PhotoTotem />}
+		</WorkStage>
+
+		<Section id="about" number="02" label="About" title="A student of <em>business</em>, and of images.">
+			<p>
+				I study Management Information Systems at the McCombs School of Business at UT Austin.
+				I've founded two ventures, research equities with two student investment groups, and consult
+				with Alpha Consulting Group.
+			</p>
+			<p class="todo label">[Section content to be directed]</p>
+		</Section>
+
+		<Section id="contact" number="03" label="Contact" title="Say <em>hello</em>.">
+			<ul class="contact">
+				<li><span class="label">Email</span><a class="accent" href={`mailto:${profile.email}`}>{profile.email}</a></li>
+				<li><span class="label">LinkedIn</span><a class="accent" href={profile.linkedin}>in/minhdo29</a></li>
+				<li><span class="label">Résumé</span><a class="accent" href="#">Download PDF <span aria-hidden="true">↗</span></a></li>
+			</ul>
+		</Section>
+	</main>
+
+	<Footer />
+
+	<nav class="switch" aria-label="Concepts">
+		<span class="label">Concept</span>
+		{variants.map((v) => (
+			<a href={`/concepts/column/${v.slug}`} aria-current={v.slug === variant ? 'page' : undefined}>{v.name}<small>{v.tech}</small></a>
+		))}
+	</nav>
+</BaseLayout>
+
+<script>
+	import { starfield } from '../../../scripts/sky';
+	starfield(document.querySelector<HTMLCanvasElement>('.stars')!);
+</script>
+
+<style>
+	.stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+	.todo { margin-top: 2rem; }
+	p + p { margin-top: 1.2rem; }
+	.contact { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hair); }
+	.contact li { display: grid; grid-template-columns: 8rem 1fr; align-items: baseline; padding: 1.2rem 0; border-bottom: 1px solid var(--hair); }
+	.contact a { font-size: clamp(1.3rem, 2.2vw, 1.9rem); }
+
+	.switch { position: fixed; z-index: 30; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; border: 1px solid var(--hair); background: color-mix(in srgb, var(--night) 80%, transparent); backdrop-filter: blur(8px); font: 500 11px var(--font-ui); letter-spacing: .1em; text-transform: uppercase; }
+	.switch a { color: var(--mute); display: grid; }
+	.switch a[aria-current] { color: var(--champagne); }
+	.switch small { font-size: 9px; opacity: .7; letter-spacing: .06em; text-transform: none; }
+	@media (max-width: 700px) { .switch { top: .6rem; bottom: auto; left: 1rem; right: 1rem; justify-content: space-between; gap: .5rem; } .switch > .label { display: none; } }
+</style>
